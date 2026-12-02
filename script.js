@@ -1,0 +1,81 @@
+// הופעה עדינה בגלילה, ספירה לאחור ליום חמישי, והעתקת המספר לביט.
+// המחלקה js נוספת כבר בראש העמוד. בלי JavaScript, הכל מוצג כרגיל.
+document.addEventListener('DOMContentLoaded', () => {
+  // ---------- הופעה בגלילה, פעם אחת בלבד ----------
+  const items = document.querySelectorAll('.rv');
+  if (!('IntersectionObserver' in window)) {
+    items.forEach(el => el.classList.add('in'));
+  } else {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+    items.forEach(el => io.observe(el));
+  }
+
+  // ---------- ספירה לאחור עד 9:00 ביום חמישי ----------
+  const count = document.getElementById('countdown');
+  if (count) {
+    const start = new Date(count.dataset.target).getTime();
+    const end = new Date(count.dataset.end).getTime();
+    const units = {};
+    count.querySelectorAll('[data-unit]').forEach(el => { units[el.dataset.unit] = el; });
+    const two = n => String(n).padStart(2, '0');
+    let timer = 0;
+    const tick = () => {
+      const now = Date.now();
+      if (now >= end) { count.classList.add('count--over'); clearInterval(timer); return; }
+      if (now >= start) { count.classList.add('count--live'); clearInterval(timer); return; }
+      let left = Math.floor((start - now) / 1000);
+      const d = Math.floor(left / 86400); left -= d * 86400;
+      const h = Math.floor(left / 3600); left -= h * 3600;
+      const m = Math.floor(left / 60); left -= m * 60;
+      units.days.textContent = d;
+      units.hours.textContent = two(h);
+      units.minutes.textContent = two(m);
+      units.seconds.textContent = two(left);
+    };
+    tick();
+    timer = setInterval(tick, 1000);
+  }
+
+  // ---------- הטופס: עד שיש ענן, כל הרשמה נפתחת גם כהודעת וואטסאפ מוכנה לאיתמר ----------
+  const form = document.getElementById('lead-form');
+  if (form) {
+    form.addEventListener('submit', () => {
+      const v = n => (form.elements[n] && form.elements[n].value || '').trim();
+      if (!v('name') || !v('phone')) return;
+      const meta = document.querySelector('meta[name="lazy:whatsapp"]');
+      const digits = ((meta && meta.getAttribute('content')) || '053-331-5315').replace(/\D/g, '');
+      const intl = digits.startsWith('972') ? digits : '972' + digits.replace(/^0/, '');
+      const text = ['היי איתמר, אני נרשם לסמינר של יום חמישי בבית שמש.', 'שם: ' + v('name'), 'טלפון: ' + v('phone'), 'תשלום: ' + v('service'), v('message') ? 'תחום: ' + v('message') : ''].filter(Boolean).join('\n');
+      window.open('https://wa.me/' + intl + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
+    });
+  }
+
+  // ---------- העתקת המספר לביט ----------
+  document.querySelectorAll('[data-copy-phone]').forEach(btn => {
+    const label = btn.querySelector('span');
+    const original = label ? label.textContent : '';
+    btn.addEventListener('click', async () => {
+      const phone = (document.querySelector('.move__phone') || {}).textContent || '';
+      const digits = phone.replace(/\D/g, '');
+      try {
+        await navigator.clipboard.writeText(digits);
+        if (label) label.textContent = 'הועתק: ' + phone.trim();
+        btn.classList.add('is-done');
+      } catch {
+        if (label) label.textContent = phone.trim();
+      }
+      setTimeout(() => { if (label) label.textContent = original; btn.classList.remove('is-done'); }, 2600);
+    });
+  });
+
+  // ---------- הסרטון: כשמנגנים, הקול נכנס ----------
+  const video = document.querySelector('.phone__video');
+  if (video) video.addEventListener('play', () => { video.muted = false; }, { once: true });
+});
