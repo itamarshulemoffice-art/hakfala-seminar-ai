@@ -45,13 +45,20 @@ create table if not exists public.leads (
   phone text not null check (char_length(phone) between 7 and 20),
   service text check (char_length(service) <= 60),
   message text check (char_length(message) <= 1000),
+  email text check (char_length(email) <= 120),
+  newsletter boolean not null default false,
+  paid boolean not null default false,
   status text not null default 'חדש' check (status in ('חדש', 'בטיפול', 'נסגר'))
 );
+-- אם הטבלה כבר הייתה קיימת מגרסה קודמת:
+alter table public.leads add column if not exists email text check (char_length(email) <= 120);
+alter table public.leads add column if not exists newsletter boolean not null default false;
+alter table public.leads add column if not exists paid boolean not null default false;
 alter table public.leads enable row level security;
 
 drop policy if exists "anyone can send a lead" on public.leads;
 create policy "anyone can send a lead" on public.leads
-  for insert to anon, authenticated with check (status = 'חדש');
+  for insert to anon, authenticated with check (status = 'חדש' and paid = false);
 
 drop policy if exists "admin reads leads" on public.leads;
 create policy "admin reads leads" on public.leads

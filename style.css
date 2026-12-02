@@ -304,6 +304,8 @@ html:not(.js) .dayline__piece { inset-inline-start: auto; inset-inline-end: -28p
 }
 .lead__field textarea { min-height: 76px; resize: vertical; }
 .lead__field input:focus, .lead__field select:focus, .lead__field textarea:focus { outline: none; border-color: var(--yellow); box-shadow: 0 0 0 4px color-mix(in srgb, var(--yellow) 30%, transparent); }
+.lead__check { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; font-weight: 400; color: var(--muted); line-height: 1.45; cursor: pointer; }
+.lead__check input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--teal); cursor: pointer; }
 .lead__trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .lead__submit { width: 100%; margin-top: 4px; }
 .lead__submit:disabled { opacity: .6; }

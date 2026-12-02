@@ -73,6 +73,15 @@
 .adm-stat--0 b { color: #E5484D; }
 .adm-stat--1 b { color: #C98A00; }
 .adm-stat--2 b { color: var(--a-teal); }
+.adm-stats--4 { grid-template-columns: repeat(4, 1fr); }
+.adm-stat--paid b { color: #1A7F37; }
+.adm-lead--paid { border-inline-start-color: #1A7F37; }
+.adm-pill--paid { color: #fff; background: #1A7F37; }
+.adm-pill--open { color: #B42318; background: #FDECEC; }
+.adm-pill--consent { color: #0E7F8B; background: #E3F6F8; }
+.adm-chip--action { margin-inline-start: auto; border-style: dashed; }
+.adm-chip[disabled] { opacity: .5; cursor: default; }
+@media (max-width: 560px) { .adm-stats--4 { grid-template-columns: repeat(2, 1fr); } }
 .adm-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
 .adm-chip { padding: 7px 16px; border: 2px solid var(--a-line); border-radius: 999px; background: #fff; font-weight: 700; color: var(--a-blue); cursor: pointer; }
 .adm-chip--on { color: var(--a-ink); border-color: var(--a-yellow); background: var(--a-yellow); }

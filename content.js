@@ -109,7 +109,7 @@
   async function addLead(lead) {
     if (!LIVE) {
       const leads = readJSON(STORE.leads, []);
-      leads.unshift({ id: String(Date.now()), created_at: new Date().toISOString(), status: 'חדש', ...lead });
+      leads.unshift({ id: String(Date.now()), created_at: new Date().toISOString(), status: 'חדש', paid: false, ...lead });
       if (!writeJSON(STORE.leads, leads)) throw new Error('storage');
       return;
     }
@@ -141,7 +141,9 @@
         name: name.slice(0, 80),
         phone: phone.slice(0, 20),
         service: field('service').value.slice(0, 60) || null,
-        message: field('message').value.trim().slice(0, 1000) || null
+        message: field('message').value.trim().slice(0, 1000) || null,
+        email: (field('email') && field('email').value.trim().slice(0, 120)) || null,
+        newsletter: Boolean(field('newsletter') && field('newsletter').checked)
       };
       button.disabled = true;
       say('שולח...');

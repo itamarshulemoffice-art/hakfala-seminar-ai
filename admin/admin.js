@@ -110,9 +110,9 @@
     const ago = min => new Date(Date.now() - min * 60000).toISOString();
     const leads = S.demo.getLeads();
     leads.push(
-      { id: 'demo-1', created_at: ago(25), name: 'רונית לוי (דוגמה)', phone: '050-1234567', service: 'שילמתי בביט', message: 'סטודיו לעיצוב, מגיעה עם שותפה', status: 'חדש' },
-      { id: 'demo-2', created_at: ago(60 * 26), name: 'יוסי כהן (דוגמה)', phone: '052-7654321', service: 'רוצה העברה בנקאית', message: 'חברת שיפוצים', status: 'בטיפול' },
-      { id: 'demo-3', created_at: ago(60 * 24 * 3), name: 'מיכל אברהם (דוגמה)', phone: '054-1112233', service: 'אעביר בביט היום', message: '', status: 'נסגר' }
+      { id: 'demo-1', created_at: ago(25), name: 'רונית לוי (דוגמה)', phone: '050-1234567', email: 'ronit@example.com', newsletter: true, paid: true, service: 'שילמתי בביט', message: 'סטודיו לעיצוב, מגיעה עם שותפה', status: 'חדש' },
+      { id: 'demo-2', created_at: ago(60 * 26), name: 'יוסי כהן (דוגמה)', phone: '052-7654321', newsletter: false, paid: false, service: 'רוצה העברה בנקאית', message: 'חברת שיפוצים', status: 'בטיפול' },
+      { id: 'demo-3', created_at: ago(60 * 24 * 3), name: 'מיכל אברהם (דוגמה)', phone: '054-1112233', newsletter: true, paid: false, service: 'אעביר בביט היום', message: '', status: 'נסגר' }
     );
     S.demo.setLeads(leads);
     S.demo.markSeeded();
@@ -193,7 +193,7 @@
 
   // ---------- המסך הראשי ----------
   const TABS = [
-    { id: 'leads', label: 'פניות' },
+    { id: 'leads', label: 'נרשמים' },
     { id: 'texts', label: 'טקסטים' },
     { id: 'images', label: 'לוגו ותמונות' },
     { id: 'settings', label: 'פרטי קשר וצבעים' }
@@ -275,35 +275,49 @@
   let leadFilter = 'הכל';
 
   async function viewLeads(main) {
-    main.innerHTML = '<p class="adm-empty">טוען פניות...</p>';
+    main.innerHTML = '<p class="adm-empty">טוען נרשמים...</p>';
     let leads;
-    try { leads = await api.listLeads(); } catch { main.innerHTML = '<p class="adm-empty">לא הצלחנו לטעון את הפניות. בדקו את החיבור לאינטרנט ונסו שוב.</p>'; return; }
+    try { leads = await api.listLeads(); } catch { main.innerHTML = '<p class="adm-empty">לא הצלחנו לטעון את הנרשמים. בדקו את החיבור לאינטרנט ונסו שוב.</p>'; return; }
+
+    const FILTERS = ['הכל', 'רכשו', 'נרשמו ולא רכשו', 'אישרו דיוור'];
+    const paid = l => Boolean(l.paid);
+    const match = l => leadFilter === 'רכשו' ? paid(l) : leadFilter === 'נרשמו ולא רכשו' ? !paid(l) : leadFilter === 'אישרו דיוור' ? Boolean(l.newsletter) : true;
 
     const draw = () => {
-      const count = s => leads.filter(l => l.status === s).length;
-      root.querySelector('[data-count="leads"]').textContent = count('חדש') || '';
-      const list = leadFilter === 'הכל' ? leads : leads.filter(l => l.status === leadFilter);
+      const bought = leads.filter(paid).length;
+      const pending = leads.length - bought;
+      const consent = leads.filter(l => l.newsletter).length;
+      root.querySelector('[data-count="leads"]').textContent = pending || '';
+      const list = leads.filter(match);
       main.innerHTML = `
         <div class="adm-head">
-          <div><h2>פניות</h2><p>כל מי שמילא את הטופס באתר.</p></div>
+          <div><h2>נרשמים לסמינר</h2><p>כל מי שמילא "שריינו לי מקום" באתר. מי ששילם בדף התשלום או בביט מסמנים כאן כ"רכש".</p></div>
           <button class="adm-btn adm-btn--ghost-dark adm-btn--sm" data-csv ${leads.length ? '' : 'disabled'}>הורדה לאקסל</button>
         </div>
-        <div class="adm-stats">
-          ${STATUSES.map(s => `<div class="adm-stat adm-stat--${STATUSES.indexOf(s)}"><b>${count(s)}</b><span>${s}</span></div>`).join('')}
+        <div class="adm-stats adm-stats--4">
+          <div class="adm-stat adm-stat--paid"><b>${bought}</b><span>רכשו</span></div>
+          <div class="adm-stat adm-stat--0"><b>${pending}</b><span>נרשמו ולא רכשו</span></div>
+          <div class="adm-stat adm-stat--2"><b>${consent}</b><span>אישרו דיוור</span></div>
+          <div class="adm-stat"><b>${leads.length}</b><span>סה"כ נרשמים</span></div>
         </div>
         <div class="adm-filters">
-          ${['הכל', ...STATUSES].map(s => `<button class="adm-chip ${s === leadFilter ? 'adm-chip--on' : ''}" data-filter="${s}">${s}</button>`).join('')}
+          ${FILTERS.map(s => `<button class="adm-chip ${s === leadFilter ? 'adm-chip--on' : ''}" data-filter="${s}">${s}</button>`).join('')}
+          <button class="adm-chip adm-chip--action" data-copy-list ${consent ? '' : 'disabled'}>העתק טלפונים לדיוור (${consent})</button>
         </div>
         <div class="adm-leads">
           ${list.length ? list.map(l => `
-            <article class="adm-card adm-lead adm-lead--${STATUSES.indexOf(l.status)}">
+            <article class="adm-card adm-lead ${paid(l) ? 'adm-lead--paid' : 'adm-lead--0'}">
               <div class="adm-lead__head">
                 <b>${esc(l.name)}</b>
+                ${paid(l) ? '<span class="adm-pill adm-pill--paid">רכש</span>' : '<span class="adm-pill adm-pill--open">עוד לא רכש</span>'}
                 ${l.service ? `<span class="adm-pill">${esc(l.service)}</span>` : ''}
+                ${l.newsletter ? '<span class="adm-pill adm-pill--consent">אישר דיוור</span>' : ''}
                 <time>${esc(timeAgo(l.created_at))}</time>
               </div>
+              ${l.email ? `<p class="adm-lead__msg" dir="ltr" style="text-align:end">${esc(l.email)}</p>` : ''}
               ${l.message ? `<p class="adm-lead__msg">${esc(l.message)}</p>` : ''}
               <div class="adm-lead__foot">
+                <button class="adm-btn adm-btn--sm ${paid(l) ? 'adm-btn--ghost-dark' : 'adm-btn--yellow'}" data-paid="${esc(l.id)}" data-value="${paid(l) ? '0' : '1'}">${paid(l) ? 'בטל סימון רכישה' : 'סמן כרכש'}</button>
                 <a class="adm-btn adm-btn--blue adm-btn--sm" href="tel:+${S.intl(l.phone)}" dir="ltr">${esc(l.phone)}</a>
                 <a class="adm-btn adm-btn--wa adm-btn--sm" href="https://wa.me/${S.intl(l.phone)}" target="_blank" rel="noopener">וואטסאפ</a>
                 <select class="adm-select" data-status="${esc(l.id)}" aria-label="סטטוס">
@@ -311,7 +325,7 @@
                 </select>
                 <button class="adm-link adm-link--danger" data-del="${esc(l.id)}">מחיקה</button>
               </div>
-            </article>`).join('') : `<p class="adm-empty">${leads.length ? 'אין פניות בסטטוס הזה.' : 'עוד אין פניות. כשמישהו ימלא את הטופס באתר, הפנייה תופיע כאן.'}</p>`}
+            </article>`).join('') : `<p class="adm-empty">${leads.length ? 'אין נרשמים בסינון הזה.' : 'עוד אין נרשמים. כשמישהו ימלא את הטופס באתר, הוא יופיע כאן.'}</p>`}
         </div>`;
     };
     draw();
@@ -319,9 +333,27 @@
     main.onclick = async e => {
       const f = e.target.closest('[data-filter]');
       if (f) { leadFilter = f.dataset.filter; draw(); return; }
+      const p = e.target.closest('[data-paid]');
+      if (p) {
+        const value = p.dataset.value === '1';
+        try {
+          await api.updateLead(p.dataset.paid, { paid: value });
+          const lead = leads.find(l => l.id === p.dataset.paid);
+          if (lead) lead.paid = value;
+          draw();
+          toast(value ? 'סומן כרכש' : 'הסימון בוטל');
+        } catch { toast('העדכון נכשל', true); }
+        return;
+      }
+      if (e.target.closest('[data-copy-list]')) {
+        const phones = leads.filter(l => l.newsletter).map(l => l.phone).join('\n');
+        try { await navigator.clipboard.writeText(phones); toast('הטלפונים הועתקו'); }
+        catch { prompt('העתיקו את הרשימה:', phones.replace(/\n/g, ', ')); }
+        return;
+      }
       const del = e.target.closest('[data-del]');
-      if (del && confirm('למחוק את הפנייה?')) {
-        try { await api.deleteLead(del.dataset.del); leads = leads.filter(l => l.id !== del.dataset.del); draw(); toast('הפנייה נמחקה'); }
+      if (del && confirm('למחוק את הנרשם?')) {
+        try { await api.deleteLead(del.dataset.del); leads = leads.filter(l => l.id !== del.dataset.del); draw(); toast('הנרשם נמחק'); }
         catch { toast('המחיקה נכשלה', true); }
         return;
       }
@@ -341,13 +373,13 @@
   }
 
   function downloadCsv(leads) {
-    const cols = [['created_at', 'תאריך'], ['name', 'שם'], ['phone', 'טלפון'], ['service', 'תשלום'], ['message', 'הודעה'], ['status', 'סטטוס']];
+    const cols = [['created_at', 'תאריך'], ['name', 'שם'], ['phone', 'טלפון'], ['email', 'אימייל'], ['paid', 'רכש'], ['newsletter', 'אישור דיוור'], ['service', 'תשלום'], ['message', 'הודעה'], ['status', 'סטטוס']];
     const cell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const rows = [cols.map(c => cell(c[1])).join(','), ...leads.map(l => cols.map(([k]) => cell(k === 'created_at' ? new Date(l[k]).toLocaleString('he-IL') : l[k])).join(','))];
+    const rows = [cols.map(c => cell(c[1])).join(','), ...leads.map(l => cols.map(([k]) => cell(k === 'created_at' ? new Date(l[k]).toLocaleString('he-IL') : (k === 'paid' || k === 'newsletter') ? (l[k] ? 'כן' : 'לא') : l[k])).join(','))];
     const blob = new Blob(['﻿' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `פניות-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `נרשמים-סמינר-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(a.href);
   }

@@ -52,7 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const meta = document.querySelector('meta[name="lazy:whatsapp"]');
       const digits = ((meta && meta.getAttribute('content')) || '053-331-5315').replace(/\D/g, '');
       const intl = digits.startsWith('972') ? digits : '972' + digits.replace(/^0/, '');
-      const text = ['היי איתמר, אני נרשם לסמינר של יום חמישי בבית שמש.', 'שם: ' + v('name'), 'טלפון: ' + v('phone'), 'תשלום: ' + v('service'), v('message') ? 'תחום: ' + v('message') : ''].filter(Boolean).join('\n');
+      const text = ['היי איתמר, אני נרשם לסמינר של יום חמישי בבית שמש.', 'שם: ' + v('name'), 'טלפון: ' + v('phone'), 'תשלום: ' + v('service'), v('email') ? 'אימייל: ' + v('email') : '', 'אישור דיוור: ' + (form.elements.newsletter && form.elements.newsletter.checked ? 'כן' : 'לא'), v('message') ? 'תחום: ' + v('message') : ''].filter(Boolean).join('\n');
       window.open('https://wa.me/' + intl + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
     });
   }
