@@ -44,6 +44,14 @@
       return data;
     },
     async deleteLead(id) {
+      const { error } = await sb.from('leads').update({ deleted_at: new Date().toISOString() }).eq('id', id);
+      if (error) throw error;
+    },
+    async restoreLead(id) {
+      const { error } = await sb.from('leads').update({ deleted_at: null }).eq('id', id);
+      if (error) throw error;
+    },
+    async purgeLead(id) {
       const { error } = await sb.from('leads').delete().eq('id', id);
       if (error) throw error;
     },
@@ -82,7 +90,9 @@
       S.demo.setLeads(leads);
       return row;
     },
-    async deleteLead(id) { S.demo.setLeads(S.demo.getLeads().filter(l => l.id !== id)); },
+    async deleteLead(id) { const leads = S.demo.getLeads(); const l = leads.find(x => x.id === id); if (l) l.deleted_at = new Date().toISOString(); S.demo.setLeads(leads); },
+    async restoreLead(id) { const leads = S.demo.getLeads(); const l = leads.find(x => x.id === id); if (l) l.deleted_at = null; S.demo.setLeads(leads); },
+    async purgeLead(id) { S.demo.setLeads(S.demo.getLeads().filter(l => l.id !== id)); },
     async saveContent(map) {
       const content = S.demo.getContent();
       for (const [k, v] of Object.entries(map)) { if (v === null) delete content[k]; else content[k] = v; }
@@ -131,8 +141,19 @@
   }
 
   // ---------- כלים ----------
+  let undoAction = null;
+  function toastUndo(text, action) {
+    undoAction = action;
+    const t = root.querySelector('.adm-toast');
+    t.innerHTML = `${esc(text)} <button class="adm-toast__undo" type="button" data-undo>בטל</button>`;
+    t.classList.remove('adm-toast--bad');
+    t.classList.add('adm-toast--on', 'adm-toast--undo');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => { t.classList.remove('adm-toast--on', 'adm-toast--undo'); undoAction = null; }, 8000);
+  }
   function toast(text, bad) {
     const t = root.querySelector('.adm-toast');
+    t.classList.remove('adm-toast--undo');
     if (!t) return;
     t.textContent = text;
     t.classList.toggle('adm-toast--bad', Boolean(bad));
@@ -283,6 +304,14 @@
     btn.disabled = false;
   }
 
+  root.addEventListener('click', async e => {
+    if (!e.target.closest('[data-undo]')) return;
+    const t = root.querySelector('.adm-toast');
+    const action = undoAction; undoAction = null;
+    t.classList.remove('adm-toast--on', 'adm-toast--undo');
+    if (action) { try { await action(); } catch { toast('הביטול נכשל', true); } }
+  });
+
   // ---------- פניות ----------
   let leadFilter = 'הכל';
 
@@ -292,6 +321,9 @@
     try { leads = await api.listLeads(); } catch { main.innerHTML = '<p class="adm-empty">לא הצלחנו לטעון את הנרשמים. בדקו את החיבור לאינטרנט ונסו שוב.</p>'; return; }
 
     const FILTERS = ['הכל', 'רכשו', 'נרשמו ולא רכשו', 'אישרו דיוור'];
+    const TRASH = 'סל המחזור';
+    const alive = () => leads.filter(l => !l.deleted_at);
+    const trashed = () => leads.filter(l => l.deleted_at);
     const paid = l => Boolean(l.paid);
     const seatsOf = l => Math.max(1, parseInt(l.seats, 10) || 1);
     const match = l => leadFilter === 'רכשו' ? paid(l) : leadFilter === 'נרשמו ולא רכשו' ? !paid(l) : leadFilter === 'אישרו דיוור' ? Boolean(l.newsletter) : true;
@@ -301,20 +333,22 @@
     let adding = false;
 
     const draw = () => {
-      const bought = leads.filter(paid).length;
-      const seatsTaken = leads.filter(paid).reduce((n, l) => n + seatsOf(l), 0);
-      const pending = leads.length - bought;
-      const consent = leads.filter(l => l.newsletter).length;
+      const live = alive();
+      const bought = live.filter(paid).length;
+      const seatsTaken = live.filter(paid).reduce((n, l) => n + seatsOf(l), 0);
+      const pending = live.length - bought;
+      const consent = live.filter(l => l.newsletter).length;
       const today = new Date(); const yday = new Date(Date.now() - 864e5);
-      const nToday = leads.filter(l => sameDay(l.created_at, today)).length;
-      const nYday = leads.filter(l => sameDay(l.created_at, yday)).length;
+      const nToday = live.filter(l => sameDay(l.created_at, today)).length;
+      const nYday = live.filter(l => sameDay(l.created_at, yday)).length;
+      const inTrash = leadFilter === TRASH;
       const closed = (S.current('reg.status') || '').trim() === 'סגור';
       root.querySelector('[data-count="leads"]').textContent = pending || '';
-      const list = leads.filter(match);
+      const list = inTrash ? trashed() : live.filter(match);
       main.innerHTML = `
         <div class="adm-head">
-          <div><h2>נרשמים לסמינר</h2><p>${leads.length ? `סה"כ ${leads.length}. היום נרשמו ${nToday}, אתמול ${nYday}. מי ששילם בביט או במזומן מסמנים כאן כ"רכש".` : 'כל מי שנרשם באתר, בקישור הביט או ידנית יופיע כאן.'}</p></div>
-          <button class="adm-btn adm-btn--ghost-dark adm-btn--sm" data-csv ${leads.length ? '' : 'disabled'}>הורדה לאקסל</button>
+          <div><h2>נרשמים לסמינר</h2><p>${live.length ? `סה"כ ${live.length}. היום נרשמו ${nToday}, אתמול ${nYday}. מי ששילם בביט או במזומן מסמנים כאן כ"רכש".` : 'כל מי שנרשם באתר, בקישור הביט או ידנית יופיע כאן.'}</p></div>
+          <button class="adm-btn adm-btn--ghost-dark adm-btn--sm" data-csv ${live.length ? '' : 'disabled'}>הורדה לאקסל</button>
         </div>
         <div class="adm-stats adm-stats--4">
           <div class="adm-stat adm-stat--paid"><b>${bought}</b><span>רכשו</span></div>
@@ -350,6 +384,7 @@
         </form>` : ''}
         <div class="adm-filters">
           ${FILTERS.map(s => `<button class="adm-chip ${s === leadFilter ? 'adm-chip--on' : ''}" data-filter="${s}">${s}</button>`).join('')}
+          <button class="adm-chip adm-chip--trash ${inTrash ? 'adm-chip--on' : ''}" data-filter="${TRASH}">סל המחזור (${trashed().length})</button>
           <button class="adm-chip adm-chip--action" data-copy-list ${consent ? '' : 'disabled'}>העתק טלפונים לדיוור (${consent})</button>
         </div>
         <div class="adm-leads">
@@ -367,7 +402,11 @@
               ${l.email ? `<p class="adm-lead__msg" dir="ltr" style="text-align:end">${esc(l.email)}</p>` : ''}
               ${l.reason ? `<p class="adm-lead__msg adm-lead__reason"><b>למה מגיע:</b> ${esc(l.reason)}</p>` : ''}
               ${l.message ? `<p class="adm-lead__msg">${esc(l.message)}</p>` : ''}
-              <div class="adm-lead__foot">
+              ${l.deleted_at ? `<div class="adm-lead__foot">
+                <button class="adm-btn adm-btn--yellow adm-btn--sm" data-restore="${esc(l.id)}">שחזר את הנרשם</button>
+                <a class="adm-btn adm-btn--blue adm-btn--sm" href="tel:+${S.intl(l.phone)}" dir="ltr">${esc(l.phone)}</a>
+                <button class="adm-link adm-link--danger" data-purge="${esc(l.id)}">מחק לצמיתות</button>
+              </div>` : `<div class="adm-lead__foot">
                 <button class="adm-btn adm-btn--sm ${paid(l) ? 'adm-btn--ghost-dark' : 'adm-btn--yellow'}" data-paid="${esc(l.id)}" data-value="${paid(l) ? '0' : '1'}">${paid(l) ? 'בטל סימון רכישה' : 'סמן כרכש'}</button>
                 <a class="adm-btn adm-btn--blue adm-btn--sm" href="tel:+${S.intl(l.phone)}" dir="ltr">${esc(l.phone)}</a>
                 <a class="adm-btn adm-btn--wa adm-btn--sm" href="https://wa.me/${S.intl(l.phone)}" target="_blank" rel="noopener">וואטסאפ</a>
@@ -376,8 +415,8 @@
                   ${STATUSES.map(s => `<option ${s === l.status ? 'selected' : ''}>${s}</option>`).join('')}
                 </select>
                 <button class="adm-link adm-link--danger" data-del="${esc(l.id)}">מחיקה</button>
-              </div>
-            </article>`).join('') : `<p class="adm-empty">${leads.length ? 'אין נרשמים בסינון הזה.' : 'עוד אין נרשמים. כשמישהו ימלא את הטופס באתר, הוא יופיע כאן.'}</p>`}
+              </div>`}
+            </article>`).join('') : `<p class="adm-empty">${inTrash ? 'סל המחזור ריק.' : live.length ? 'אין נרשמים בסינון הזה.' : 'עוד אין נרשמים. כשמישהו ימלא את הטופס באתר, הוא יופיע כאן.'}</p>`}
         </div>`;
       const addForm = main.querySelector('#adm-add-form');
       if (addForm) {
@@ -447,12 +486,35 @@
         return;
       }
       const del = e.target.closest('[data-del]');
-      if (del && confirm('למחוק את הנרשם?')) {
-        try { await api.deleteLead(del.dataset.del); leads = leads.filter(l => l.id !== del.dataset.del); draw(); toast('הנרשם נמחק'); }
+      if (del) {
+        const id = del.dataset.del;
+        const lead = leads.find(l => l.id === id);
+        try {
+          await api.deleteLead(id);
+          if (lead) lead.deleted_at = new Date().toISOString();
+          draw();
+          toastUndo(`${lead ? lead.name : 'הנרשם'} הועבר לסל המחזור.`, async () => {
+            await api.restoreLead(id);
+            if (lead) lead.deleted_at = null;
+            draw();
+            toast('שוחזר');
+          });
+        } catch { toast('המחיקה נכשלה', true); }
+        return;
+      }
+      const rs = e.target.closest('[data-restore]');
+      if (rs) {
+        try { await api.restoreLead(rs.dataset.restore); const lead = leads.find(l => l.id === rs.dataset.restore); if (lead) lead.deleted_at = null; draw(); toast('הנרשם שוחזר'); }
+        catch { toast('השחזור נכשל', true); }
+        return;
+      }
+      const pg = e.target.closest('[data-purge]');
+      if (pg && confirm('למחוק לצמיתות? אי אפשר לשחזר אחרי זה.')) {
+        try { await api.purgeLead(pg.dataset.purge); leads = leads.filter(l => l.id !== pg.dataset.purge); draw(); toast('נמחק לצמיתות'); }
         catch { toast('המחיקה נכשלה', true); }
         return;
       }
-      if (e.target.closest('[data-csv]')) downloadCsv(leads);
+      if (e.target.closest('[data-csv]')) downloadCsv(alive());
     };
     main.onchange = async e => {
       const s = e.target.closest('[data-status]');

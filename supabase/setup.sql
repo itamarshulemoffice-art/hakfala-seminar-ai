@@ -51,6 +51,7 @@ create table if not exists public.leads (
   source text default 'אתר' check (char_length(source) <= 30),
   seats integer not null default 1 check (seats between 1 and 20),
   reason text check (char_length(reason) <= 500),
+  deleted_at timestamptz,
   status text not null default 'חדש' check (status in ('חדש', 'בטיפול', 'נסגר'))
 );
 -- אם הטבלה כבר הייתה קיימת מגרסה קודמת:
@@ -60,6 +61,7 @@ alter table public.leads add column if not exists paid boolean not null default 
 alter table public.leads add column if not exists source text default 'אתר' check (char_length(source) <= 30);
 alter table public.leads add column if not exists seats integer not null default 1 check (seats between 1 and 20);
 alter table public.leads add column if not exists reason text check (char_length(reason) <= 500);
+alter table public.leads add column if not exists deleted_at timestamptz;
 alter table public.leads enable row level security;
 
 drop policy if exists "anyone can send a lead" on public.leads;

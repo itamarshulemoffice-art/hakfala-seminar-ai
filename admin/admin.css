@@ -158,6 +158,10 @@
 .adm-toast { position: absolute; top: 76px; left: 50%; transform: translate(-50%, -20px); padding: 10px 22px; border-radius: 999px; font-weight: 700; color: #fff; background: var(--a-teal); box-shadow: 0 12px 26px rgb(14 127 139 / .35); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
 .adm-toast--on { opacity: 1; transform: translate(-50%, 0); }
 .adm-toast--bad { background: #B42318; }
+.adm-toast--undo { pointer-events: auto; background: var(--a-ink); }
+.adm-toast__undo { margin-inline-start: 10px; padding: 4px 14px; border: 0; border-radius: 999px; background: var(--a-yellow); color: var(--a-ink); font-weight: 800; cursor: pointer; }
+.adm-chip--trash { color: var(--a-muted); }
+.adm-lead--trash { opacity: .75; }
 
 /* כניסה */
 .adm-login { flex: 1; display: grid; place-items: center; padding: 20px; background: radial-gradient(800px 400px at 80% 0%, #2A3680, transparent 60%), var(--a-ink); }
