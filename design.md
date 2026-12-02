@@ -28,3 +28,9 @@
 | צבע משני | `--blue` | `#A9842F` | זהב כהה לטקסט על לבן |
 | צבע הדגשה | `--yellow` | `#E6CB72` | זהב מנצח |
 | צבע הדגשה משני | `--teal` | `#C9A44B` | זהב עמוק (הקצה הכהה של הגרדיאנט) |
+
+## באוויר
+
+- הדף חי ב-GitHub Pages: https://itamarshulemoffice-art.github.io/hakfala-seminar-ai/ (פרויקט `itamarshulemoffice-art/hakfala-seminar-ai`, ענף main, מ-2.12.2026 בבוקר). כל שינוי: לערוך, לשמור ב-git ולדחוף; האתר מתעדכן תוך דקה.
+- גרסה נוספת של הדף פורסמה כעמוד ב-Claude: https://claude.ai/artifact/PMKvd5sGWkAXW1qf8xiDJ8 (פרטי, בלי אזור ניהול). הקישור הראשי הוא של GitHub.
+- הטופס שולח כל הרשמה גם כהודעת וואטסאפ לאיתמר (עד חיבור Supabase).
