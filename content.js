@@ -4,6 +4,8 @@
 (function () {
   const CFG = window.SITE_CONFIG || {};
   const LIVE = Boolean(CFG.supabaseUrl && CFG.supabaseKey);
+  // בלי Supabase, הגיליון של Google (דרך Apps Script) הוא המקור המשותף: נרשמים, טקסטים וסגירת ההרשמה
+  const SHEET = !LIVE && Boolean(CFG.mailEndpoint);
   const STORE = { content: 'seminar-ai-content', leads: 'seminar-ai-leads', seeded: 'seminar-ai-seeded' };
   const THEME_VARS = { 'theme.ink': '--ink', 'theme.blue': '--blue', 'theme.yellow': '--yellow', 'theme.teal': '--teal' };
 
@@ -99,6 +101,14 @@
   const headers = () => ({ apikey: CFG.supabaseKey, 'Content-Type': 'application/json' });
 
   async function loadContent() {
+    if (SHEET) {
+      // תמונות שהועלו בדשבורד נשמרות רק בדפדפן; הטקסטים מגיעים מהגיליון
+      const local = Object.fromEntries(Object.entries(readJSON(STORE.content, {})).filter(([, v]) => typeof v === 'string' && v.startsWith('data:')));
+      const res = await fetch(`${CFG.mailEndpoint}?action=content`);
+      if (!res.ok) throw new Error('content ' + res.status);
+      const data = await res.json();
+      return { ...local, ...(data.content || {}) };
+    }
     if (!LIVE) return readJSON(STORE.content, {});
     const res = await fetch(`${CFG.supabaseUrl}/rest/v1/site_content?select=key,value`, { headers: headers() });
     if (!res.ok) throw new Error('content ' + res.status);
@@ -107,6 +117,17 @@
   }
 
   async function addLead(lead) {
+    if (SHEET) {
+      // הסקריפט רושם בגיליון ושולח את מייל התודה. מחכים לתשובה כדי לדעת שנשמר.
+      const res = await fetch(CFG.mailEndpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: JSON.stringify({ ...lead, token: CFG.mailToken || '', page: location.pathname })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!data.ok) throw new Error('sheet ' + (data.error || res.status));
+      return;
+    }
     if (!LIVE) {
       const leads = readJSON(STORE.leads, []);
       leads.unshift({ id: String(Date.now()), created_at: new Date().toISOString(), status: 'חדש', paid: false, ...lead });
@@ -123,7 +144,7 @@
 
   // ---------- מייל תודה וגיליון: הסקריפט בחשבון Google של בעל העסק (config.js: mailEndpoint, mailToken) ----------
   function notifyMail(lead) {
-    if (!CFG.mailEndpoint) return;
+    if (!CFG.mailEndpoint || SHEET) return; // במצב גיליון addLead כבר שלח
     try {
       fetch(CFG.mailEndpoint, {
         method: 'POST', mode: 'no-cors', keepalive: true,
@@ -194,7 +215,7 @@
   }
 
   window.LazySite = {
-    CFG, LIVE, STORE, THEME_VARS, defaults, state, current, apply, preview, intl, digits,
+    CFG, LIVE, SHEET, STORE, THEME_VARS, defaults, state, current, apply, preview, intl, digits,
     demo: {
       getContent: () => readJSON(STORE.content, {}),
       setContent: c => writeJSON(STORE.content, c),

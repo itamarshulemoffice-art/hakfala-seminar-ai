@@ -1,40 +1,104 @@
 // סמינר "מנגנוני הכפלה עסקית בעידן ה-AI" · הכפלה עסקית
-// סקריפט בחשבון Google של איתמר: מקבל הרשמה מהאתר, רושם אותה בגיליון, ושולח מייל תודה מהמייל של איתמר.
-// פרסום: Deploy > New deployment > Web app > Execute as: Me · Who has access: Anyone.
-// הכתובת שמתקבלת נכנסת ל-config.js של האתר (mailEndpoint), יחד עם ה-TOKEN.
+// סקריפט בחשבון Google של איתמר. שלושה תפקידים:
+//   1. הרשמה מהאתר (token): רושם שורה בגיליון ושולח מייל תודה למי ששילם.
+//   2. הדשבורד (key): רשימת הנרשמים, סימון "רכש", סטטוס, סל מחזור, הוספה ידנית.
+//   3. תוכן האתר: טקסטים שנערכו בדשבורד וסגירת ההרשמה, בגיליון "תוכן האתר".
+// פרסום: Deploy > Manage deployments > עריכה > גרסה חדשה. הכתובת נשארת אותה כתובת (config.js: mailEndpoint).
 
-const TOKEN = 'D4Goxp3JWXCmTCgk_BYIE1IE';
+const TOKEN = 'D4Goxp3JWXCmTCgk_BYIE1IE';      // האתר שולח אותו עם כל הרשמה
+const ADMIN_KEY = 'ADMIN_KEY_HERE';            // מפתח הניהול שמקלידים בדשבורד. הערך האמיתי נמצא רק בסקריפט הפרוס בחשבון Google, לא בקוד הציבורי.
 const SHEET_NAME = 'נרשמים סמינר 3.12';
+const CONTENT_SHEET = 'תוכן האתר';
 const SITE = 'https://itamarshulemoffice-art.github.io/hakfala-seminar-ai/';
 const SENDER_NAME = 'איתמר שולם · הכפלה עסקית';
 const PHONE = '053-331-5315';
+const HEADERS = ['זמן', 'שם', 'טלפון', 'אימייל', 'מקומות', 'תשלום', 'למה מגיע', 'אישור דיוור', 'מקור', 'הערה', 'רכש', 'סטטוס', 'נמחק', 'מזהה'];
 
+// ---------- כניסות ----------
 function doPost(e) {
   try {
     const p = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (p.action) return admin(p);
     if (p.token !== TOKEN) return out({ ok: false, error: 'token' });
-    const row = [new Date(), p.name || '', p.phone || '', p.email || '', p.seats || 1, p.service || '', p.reason || '', p.newsletter ? 'כן' : 'לא', p.source || '', p.message || ''];
-    getSheet().appendRow(row);
+    const lead = {
+      name: p.name, phone: p.phone, email: p.email, seats: p.seats, service: p.service, reason: p.reason,
+      newsletter: Boolean(p.newsletter), source: p.source || 'אתר', message: p.message,
+      paid: p.paid === true || p.paid === '1' || p.source === 'לאחר תשלום', status: 'חדש'
+    };
+    const saved = withLock(() => appendLead(lead));
     let mailed = false;
-    if (p.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email) && p.source === 'לאחר תשלום') {
-      sendThanks(p);
+    if (lead.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lead.email) && lead.source === 'לאחר תשלום') {
+      sendThanks(lead);
       mailed = true;
     }
-    return out({ ok: true, mailed: mailed });
+    return out({ ok: true, mailed: mailed, id: saved.id });
   } catch (err) {
     return out({ ok: false, error: String(err) });
   }
 }
 
-function doGet() {
-  return out({ ok: true, service: 'hakfala-seminar-ai' });
+function doGet(e) {
+  try {
+    const q = (e && e.parameter) || {};
+    if (q.action === 'content') return out({ ok: true, content: readContent() });
+    if (q.action === 'list') {
+      if (q.key !== ADMIN_KEY) return out({ ok: false, error: 'key' });
+      return out({ ok: true, leads: listLeads() });
+    }
+    return out({ ok: true, service: 'hakfala-seminar-ai' });
+  } catch (err) {
+    return out({ ok: false, error: String(err) });
+  }
+}
+
+// פעולות הדשבורד. כולן דורשות את מפתח הניהול.
+function admin(p) {
+  if (p.key !== ADMIN_KEY) return out({ ok: false, error: 'key' });
+  return withLock(() => {
+    if (p.action === 'list') return out({ ok: true, leads: listLeads() });
+    if (p.action === 'add') {
+      const lead = p.lead || {};
+      if (!lead.name) return out({ ok: false, error: 'name' });
+      lead.source = lead.source || 'ידני';
+      lead.status = lead.status || 'חדש';
+      return out({ ok: true, lead: appendLead(lead) });
+    }
+    if (p.action === 'update') {
+      const sh = getSheet();
+      const r = findRow(sh, p.id);
+      if (!r) return out({ ok: false, error: 'notfound' });
+      const patch = p.patch || {};
+      if ('paid' in patch) sh.getRange(r, 11).setValue(patch.paid ? 'כן' : 'לא');
+      if ('status' in patch) sh.getRange(r, 12).setValue(String(patch.status || 'חדש'));
+      if ('deleted_at' in patch) sh.getRange(r, 13).setValue(patch.deleted_at ? String(patch.deleted_at) : '');
+      return out({ ok: true });
+    }
+    if (p.action === 'purge') {
+      const sh = getSheet();
+      const r = findRow(sh, p.id);
+      if (r) sh.deleteRow(r);
+      return out({ ok: true });
+    }
+    if (p.action === 'setContent') {
+      writeContent(p.map || {});
+      return out({ ok: true });
+    }
+    return out({ ok: false, error: 'action' });
+  });
 }
 
 function out(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
 
-function getSheet() {
+function withLock(fn) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try { return fn(); } finally { lock.releaseLock(); }
+}
+
+// ---------- הגיליון ----------
+function spreadsheet() {
   const props = PropertiesService.getScriptProperties();
   let ss = null;
   const id = props.getProperty('sheetId');
@@ -42,14 +106,139 @@ function getSheet() {
   if (!ss) {
     ss = SpreadsheetApp.create(SHEET_NAME);
     props.setProperty('sheetId', ss.getId());
-    const sh = ss.getActiveSheet();
-    sh.appendRow(['זמן', 'שם', 'טלפון', 'אימייל', 'מקומות', 'תשלום', 'למה מגיע', 'אישור דיוור', 'מקור', 'הערה']);
+  }
+  return ss;
+}
+
+function getSheet() {
+  const sh = spreadsheet().getSheets()[0];
+  // כותרות: משלימים עמודות שחסרות (הגיליון נוצר בגרסה קודמת עם 10 עמודות)
+  const have = sh.getRange(1, 1, 1, HEADERS.length).getValues()[0];
+  HEADERS.forEach((h, i) => { if (!have[i]) sh.getRange(1, i + 1).setValue(h); });
+  if (!sh._ready) {
+    sh.setFrozenRows(1);
+    sh.setRightToLeft(true);
+    // טלפון, "נמחק" ו"מזהה" נשמרים כטקסט, כדי שלא יאבדו את האפס בהתחלה
+    sh.getRange('C:C').setNumberFormat('@');
+    sh.getRange('M:N').setNumberFormat('@');
+    sh._ready = true;
+  }
+  return sh;
+}
+
+function newId() {
+  return Utilities.getUuid().slice(0, 8);
+}
+
+function rowOf(lead, id) {
+  return [
+    new Date(), lead.name || '', String(lead.phone || ''), lead.email || '',
+    Math.min(20, Math.max(1, parseInt(lead.seats, 10) || 1)), lead.service || '', lead.reason || '',
+    lead.newsletter ? 'כן' : 'לא', lead.source || '', lead.message || '',
+    lead.paid ? 'כן' : 'לא', lead.status || 'חדש', '', id
+  ];
+}
+
+function appendLead(lead) {
+  const sh = getSheet();
+  const id = newId();
+  const row = rowOf(lead, id);
+  const r = sh.getLastRow() + 1;
+  sh.getRange(r, 1, 1, row.length).setValues([row]);
+  return fromRow(row);
+}
+
+function findRow(sh, id) {
+  if (!id) return 0;
+  const last = sh.getLastRow();
+  if (last < 2) return 0;
+  const ids = sh.getRange(2, 14, last - 1, 1).getValues();
+  for (let i = 0; i < ids.length; i++) if (String(ids[i][0]) === String(id)) return i + 2;
+  return 0;
+}
+
+function listLeads() {
+  const sh = getSheet();
+  const last = sh.getLastRow();
+  if (last < 2) return [];
+  const values = sh.getRange(2, 1, last - 1, HEADERS.length).getValues();
+  const leads = [];
+  values.forEach((row, i) => {
+    if (!row[1] && !row[2]) return; // שורה ריקה
+    if (!row[13]) { row[13] = newId(); sh.getRange(i + 2, 14).setValue(row[13]); }
+    leads.push(fromRow(row));
+  });
+  leads.sort((a, b) => b.created_at.localeCompare(a.created_at));
+  return leads;
+}
+
+function toIso(v) {
+  if (!v) return null;
+  const d = v instanceof Date ? v : new Date(v);
+  return isNaN(d.getTime()) ? String(v) : d.toISOString();
+}
+
+function fromRow(row) {
+  let phone = String(row[2] || '');
+  if (/^\d{8,9}$/.test(phone) && phone[0] !== '0') phone = '0' + phone; // האפס נעלם כשהגיליון שמר מספר
+  return {
+    id: String(row[13]),
+    created_at: toIso(row[0]) || new Date().toISOString(),
+    name: String(row[1] || ''),
+    phone: phone,
+    email: row[3] ? String(row[3]) : null,
+    seats: Math.max(1, parseInt(row[4], 10) || 1),
+    service: row[5] ? String(row[5]) : null,
+    reason: row[6] ? String(row[6]) : null,
+    newsletter: String(row[7]) === 'כן',
+    source: String(row[8] || ''),
+    message: row[9] ? String(row[9]) : null,
+    paid: String(row[10]) === 'כן',
+    status: String(row[11] || 'חדש'),
+    deleted_at: row[12] ? toIso(row[12]) : null
+  };
+}
+
+// ---------- תוכן האתר (טקסטים שנערכו בדשבורד, סגירת ההרשמה) ----------
+function contentSheet() {
+  const ss = spreadsheet();
+  let sh = ss.getSheetByName(CONTENT_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(CONTENT_SHEET);
+    sh.getRange('A:B').setNumberFormat('@');
+    sh.appendRow(['מפתח', 'ערך']);
     sh.setFrozenRows(1);
     sh.setRightToLeft(true);
   }
-  return ss.getActiveSheet();
+  return sh;
 }
 
+function readContent() {
+  const sh = contentSheet();
+  const last = sh.getLastRow();
+  if (last < 2) return {};
+  const map = {};
+  sh.getRange(2, 1, last - 1, 2).getValues().forEach(([k, v]) => { if (k) map[String(k)] = String(v); });
+  return map;
+}
+
+function writeContent(patch) {
+  const map = readContent();
+  Object.keys(patch).forEach(k => {
+    const v = patch[k];
+    if (v === null || v === undefined) { delete map[k]; return; }
+    const s = String(v);
+    if (s.length > 45000) throw new Error('הערך ארוך מדי לגיליון: ' + k);
+    map[k] = s;
+  });
+  const sh = contentSheet();
+  const rows = Object.keys(map).sort().map(k => [k, map[k]]);
+  const last = sh.getLastRow();
+  if (last > 1) sh.getRange(2, 1, last - 1, 2).clearContent();
+  if (rows.length) sh.getRange(2, 1, rows.length, 2).setValues(rows);
+}
+
+// ---------- מייל תודה ----------
 function sendThanks(p) {
   const first = String(p.name || '').trim().split(/\s+/)[0] || 'היי';
   const seats = Number(p.seats) > 1 ? ' (' + p.seats + ' מקומות)' : '';

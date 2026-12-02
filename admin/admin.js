@@ -1,5 +1,6 @@
 // אזור הניהול: פניות, טקסטים, לוגו ותמונות, פרטי קשר וצבעים.
-// נטען רק כשבכתובת יש ?admin. עם Supabase: כניסה במייל ושמירה בענן. בלי Supabase: מצב הדגמה בדפדפן.
+// נטען רק כשבכתובת יש ?admin. עם Supabase: כניסה במייל ושמירה בענן.
+// עם גיליון Google (Apps Script): כניסה במפתח ניהול, הנרשמים והטקסטים בגיליון. אחרת: מצב הדגמה בדפדפן.
 (async function () {
   const S = window.LazySite;
   if (!S || document.querySelector('.adm')) return;
@@ -16,6 +17,8 @@
   document.documentElement.classList.add('adm-open');
 
   let sb = null;
+  const KEY_STORE = 'seminar-ai-adminkey';
+  const adminKey = () => localStorage.getItem(KEY_STORE) || '';
 
   // ---------- חיבור ----------
   function loadScript(src) {
@@ -27,6 +30,46 @@
       document.head.append(s);
     });
   }
+
+  // מצב גיליון: כל פעולה עוברת דרך הסקריפט בחשבון Google של בעל העסק
+  async function sheetCall(action, payload) {
+    const res = await fetch(S.CFG.mailEndpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+      body: JSON.stringify({ action, key: adminKey(), ...payload })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!data.ok) {
+      if (data.error === 'key') localStorage.removeItem(KEY_STORE);
+      throw new Error(data.error === 'key' ? 'key' : (data.error || 'sheet'));
+    }
+    return data;
+  }
+  const sheetApi = {
+    async listLeads() {
+      const res = await fetch(`${S.CFG.mailEndpoint}?action=list&key=${encodeURIComponent(adminKey())}`);
+      const data = await res.json().catch(() => ({}));
+      if (!data.ok) {
+        if (data.error === 'key') localStorage.removeItem(KEY_STORE);
+        throw new Error(data.error === 'key' ? 'key' : (data.error || 'sheet'));
+      }
+      return data.leads || [];
+    },
+    async updateLead(id, patch) { await sheetCall('update', { id, patch }); },
+    async addLead(lead) { return (await sheetCall('add', { lead })).lead; },
+    async deleteLead(id) { await sheetCall('update', { id, patch: { deleted_at: new Date().toISOString() } }); },
+    async restoreLead(id) { await sheetCall('update', { id, patch: { deleted_at: null } }); },
+    async purgeLead(id) { await sheetCall('purge', { id }); },
+    async saveContent(map) {
+      // טקסטים לגיליון (לכל המכשירים); תמונות נשמרות רק בדפדפן הזה
+      const remote = Object.fromEntries(Object.entries(map).filter(([, v]) => !(typeof v === 'string' && v.startsWith('data:'))));
+      if (Object.keys(remote).length) await sheetCall('setContent', { map: remote });
+      const content = S.demo.getContent();
+      for (const [k, v] of Object.entries(map)) { if (typeof v === 'string' && v.startsWith('data:')) content[k] = v; else delete content[k]; }
+      if (!S.demo.setContent(content)) throw new Error('הדפדפן לא הצליח לשמור. אולי התמונה גדולה מדי.');
+    },
+    async uploadImage(key, file) { return shrinkToDataUrl(file, key === 'brand.logo' ? 600 : 1400); }
+  };
 
   const api = S.LIVE ? {
     async listLeads() {
@@ -75,7 +118,7 @@
       if (error) throw error;
       return sb.storage.from('site').getPublicUrl(path).data.publicUrl;
     }
-  } : {
+  } : S.SHEET ? sheetApi : {
     async listLeads() { return S.demo.getLeads(); },
     async updateLead(id, patch) {
       const leads = S.demo.getLeads();
@@ -128,7 +171,7 @@
 
   // במצב הדגמה, פניות לדוגמה כדי שאזור הניהול לא יהיה ריק
   function seedDemo() {
-    if (S.LIVE || S.demo.isSeeded()) return;
+    if (S.LIVE || S.SHEET || S.demo.isSeeded()) return;
     const ago = min => new Date(Date.now() - min * 60000).toISOString();
     const leads = S.demo.getLeads();
     leads.push(
@@ -224,6 +267,31 @@
     });
   }
 
+  // כניסה במצב גיליון: מפתח ניהול שנשמר בדפדפן הזה
+  function renderKeyLogin(note) {
+    root.innerHTML = `
+      <div class="adm-login">
+        <form class="adm-card adm-login__card">
+          <span class="adm-badge">אזור ניהול</span>
+          <h1>${esc(brand())}</h1>
+          <p>הזינו את מפתח הניהול כדי לראות את כל הנרשמים.</p>
+          <label class="adm-field"><span>מפתח ניהול</span><input type="password" name="key" required autocomplete="current-password" dir="ltr"></label>
+          <button class="adm-btn adm-btn--yellow adm-btn--wide" type="submit">כניסה</button>
+          <p class="adm-login__note" role="status">${esc(note || '')}</p>
+          <a class="adm-link" href="index.html">חזרה לאתר</a>
+        </form>
+      </div>`;
+    const form = root.querySelector('form');
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const out = root.querySelector('.adm-login__note');
+      localStorage.setItem(KEY_STORE, form.key.value.trim());
+      out.textContent = 'בודק...';
+      try { await sheetApi.listLeads(); renderApp(); }
+      catch (err) { out.textContent = err.message === 'key' ? 'המפתח לא נכון.' : 'לא הצלחנו להתחבר. נסו שוב בעוד רגע.'; }
+    });
+  }
+
   // ---------- המסך הראשי ----------
   const TABS = [
     { id: 'leads', label: 'נרשמים' },
@@ -240,10 +308,10 @@
         <div class="adm-top__brand"><span class="adm-top__mark"></span><span>אזור ניהול</span><b>${esc(brand())}</b></div>
         <div class="adm-top__actions">
           <button class="adm-btn adm-btn--ghost adm-btn--sm" data-act="view">צפייה באתר</button>
-          ${S.LIVE ? '<button class="adm-btn adm-btn--ghost adm-btn--sm" data-act="logout">יציאה</button>' : ''}
+          ${S.LIVE || S.SHEET ? '<button class="adm-btn adm-btn--ghost adm-btn--sm" data-act="logout">יציאה</button>' : ''}
         </div>
       </header>
-      ${S.LIVE ? '' : '<p class="adm-demo"><b>מצב הדגמה.</b> הפניות והשינויים נשמרים רק בדפדפן הזה. אחרי חיבור ל-Supabase הכל נשמר בענן, ועובד מכל מכשיר.</p>'}
+      ${S.LIVE ? '' : S.SHEET ? '<p class="adm-demo"><b>מחובר לגיליון Google.</b> הנרשמים, הטקסטים וסגירת ההרשמה נשמרים בגיליון ומוצגים מכל מכשיר. תמונות שמעלים כאן נשמרות רק בדפדפן הזה.</p>' : '<p class="adm-demo"><b>מצב הדגמה.</b> הפניות והשינויים נשמרים רק בדפדפן הזה. אחרי חיבור ל-Supabase הכל נשמר בענן, ועובד מכל מכשיר.</p>'}
       <div class="adm-body">
         <nav class="adm-tabs" aria-label="לשוניות">
           ${TABS.map(t => `<button class="adm-tab" data-tab="${t.id}">${t.label}<span class="adm-tab__count" data-count="${t.id}"></span></button>`).join('')}
@@ -263,7 +331,7 @@
     root.addEventListener('click', async e => {
       const act = e.target.closest('[data-act]')?.dataset.act;
       if (act === 'view') closeAdmin();
-      if (act === 'logout') { await sb.auth.signOut(); location.href = 'index.html'; }
+      if (act === 'logout') { if (sb) await sb.auth.signOut(); else localStorage.removeItem(KEY_STORE); location.href = 'index.html'; }
       if (act === 'save') save();
       if (act === 'discard') { location.reload(); }
     });
@@ -318,7 +386,12 @@
   async function viewLeads(main) {
     main.innerHTML = '<p class="adm-empty">טוען נרשמים...</p>';
     let leads;
-    try { leads = await api.listLeads(); } catch { main.innerHTML = '<p class="adm-empty">לא הצלחנו לטעון את הנרשמים. בדקו את החיבור לאינטרנט ונסו שוב.</p>'; return; }
+    try { leads = await api.listLeads(); }
+    catch (err) {
+      if (err && err.message === 'key') { renderKeyLogin('המפתח לא תקף. הזינו אותו שוב.'); return; }
+      main.innerHTML = '<p class="adm-empty">לא הצלחנו לטעון את הנרשמים. בדקו את החיבור לאינטרנט ונסו שוב.</p>';
+      return;
+    }
 
     const FILTERS = ['הכל', 'רכשו', 'נרשמו ולא רכשו', 'אישרו דיוור'];
     const TRASH = 'סל המחזור';
@@ -655,6 +728,7 @@
 
   // ---------- הפעלה ----------
   if (!S.LIVE) {
+    if (S.SHEET) { if (adminKey()) renderApp(); else renderKeyLogin(); return; }
     seedDemo();
     renderApp();
     return;
