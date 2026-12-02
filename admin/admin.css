@@ -84,6 +84,8 @@
 @media (max-width: 560px) { .adm-stats--4 { grid-template-columns: repeat(2, 1fr); } }
 .adm-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
 .adm-btn--danger { color: #fff; background: #B42318; }
+.adm-pill--seats { color: #fff; background: #000; }
+.adm-lead__reason b { color: var(--a-teal); }
 .adm-pill--src { color: #5B21B6; background: #EFE9FE; }
 .adm-add { padding: 20px; margin-bottom: 14px; border: 2px solid var(--a-yellow); }
 .adm-add h3 { font-size: 20px; margin-bottom: 12px; }

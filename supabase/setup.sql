@@ -49,6 +49,8 @@ create table if not exists public.leads (
   newsletter boolean not null default false,
   paid boolean not null default false,
   source text default 'אתר' check (char_length(source) <= 30),
+  seats integer not null default 1 check (seats between 1 and 20),
+  reason text check (char_length(reason) <= 500),
   status text not null default 'חדש' check (status in ('חדש', 'בטיפול', 'נסגר'))
 );
 -- אם הטבלה כבר הייתה קיימת מגרסה קודמת:
@@ -56,11 +58,13 @@ alter table public.leads add column if not exists email text check (char_length(
 alter table public.leads add column if not exists newsletter boolean not null default false;
 alter table public.leads add column if not exists paid boolean not null default false;
 alter table public.leads add column if not exists source text default 'אתר' check (char_length(source) <= 30);
+alter table public.leads add column if not exists seats integer not null default 1 check (seats between 1 and 20);
+alter table public.leads add column if not exists reason text check (char_length(reason) <= 500);
 alter table public.leads enable row level security;
 
 drop policy if exists "anyone can send a lead" on public.leads;
 create policy "anyone can send a lead" on public.leads
-  for insert to anon, authenticated with check (status = 'חדש' and paid = false);
+  for insert to anon, authenticated with check (status = 'חדש' and (paid = false or source = 'לאחר תשלום'));
 
 drop policy if exists "admin adds leads" on public.leads;
 create policy "admin adds leads" on public.leads

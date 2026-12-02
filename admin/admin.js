@@ -124,7 +124,7 @@
     leads.push(
       { id: 'demo-1', created_at: ago(25), name: 'רונית לוי (דוגמה)', phone: '050-1234567', email: 'ronit@example.com', newsletter: true, paid: true, source: 'אתר', service: 'שילמתי בביט', message: 'סטודיו לעיצוב, מגיעה עם שותפה', status: 'חדש' },
       { id: 'demo-2', created_at: ago(60 * 26), name: 'יוסי כהן (דוגמה)', phone: '052-7654321', newsletter: false, paid: false, source: 'ידני', service: 'רוצה העברה בנקאית', message: 'חברת שיפוצים', status: 'בטיפול' },
-      { id: 'demo-3', created_at: ago(60 * 24 * 3), name: 'מיכל אברהם (דוגמה)', phone: '054-1112233', newsletter: true, paid: false, source: 'קישור ביט', service: 'אעביר בביט היום', message: '', status: 'נסגר' }
+      { id: 'demo-3', created_at: ago(60 * 24 * 3), name: 'מיכל אברהם (דוגמה)', phone: '054-1112233', newsletter: true, paid: true, seats: 2, reason: 'המחזור תקוע שנתיים', source: 'לאחר תשלום', service: 'אעביר בביט היום', message: '', status: 'נסגר' }
     );
     S.demo.setLeads(leads);
     S.demo.markSeeded();
@@ -293,14 +293,16 @@
 
     const FILTERS = ['הכל', 'רכשו', 'נרשמו ולא רכשו', 'אישרו דיוור'];
     const paid = l => Boolean(l.paid);
+    const seatsOf = l => Math.max(1, parseInt(l.seats, 10) || 1);
     const match = l => leadFilter === 'רכשו' ? paid(l) : leadFilter === 'נרשמו ולא רכשו' ? !paid(l) : leadFilter === 'אישרו דיוור' ? Boolean(l.newsletter) : true;
     const when = iso => new Date(iso).toLocaleString('he-IL', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
     const sameDay = (iso, d) => new Date(iso).toDateString() === d.toDateString();
-    const regLink = () => location.origin + location.pathname.replace(/\?.*$/, '') + '?src=bit#register';
+    const regLink = () => location.origin + location.pathname.replace(/[^/]*$/, '') + 'register.html';
     let adding = false;
 
     const draw = () => {
       const bought = leads.filter(paid).length;
+      const seatsTaken = leads.filter(paid).reduce((n, l) => n + seatsOf(l), 0);
       const pending = leads.length - bought;
       const consent = leads.filter(l => l.newsletter).length;
       const today = new Date(); const yday = new Date(Date.now() - 864e5);
@@ -318,11 +320,11 @@
           <div class="adm-stat adm-stat--paid"><b>${bought}</b><span>רכשו</span></div>
           <div class="adm-stat adm-stat--0"><b>${pending}</b><span>נרשמו ולא רכשו</span></div>
           <div class="adm-stat adm-stat--2"><b>${consent}</b><span>אישרו דיוור</span></div>
-          <div class="adm-stat"><b>${30 - bought > 0 ? 30 - bought : 0}</b><span>מקומות שנשארו מ-30</span></div>
+          <div class="adm-stat"><b>${30 - seatsTaken > 0 ? 30 - seatsTaken : 0}</b><span>מקומות שנשארו מ-30 (${seatsTaken} נתפסו)</span></div>
         </div>
         <div class="adm-tools">
           <button class="adm-btn adm-btn--yellow adm-btn--sm" data-add-toggle>${adding ? 'סגור את הטופס' : '+ הוסף נרשם ידנית'}</button>
-          <button class="adm-btn adm-btn--ghost-dark adm-btn--sm" data-copy-link>העתק קישור הרשמה למי ששילם בביט</button>
+          <button class="adm-btn adm-btn--ghost-dark adm-btn--sm" data-copy-link>העתק קישור לדף אישור הרשמה (למי ששילם)</button>
           <button class="adm-btn adm-btn--sm ${closed ? 'adm-btn--wa' : 'adm-btn--danger'}" data-reg-toggle>${closed ? 'ההרשמה סגורה. לפתוח מחדש' : 'נגמרו המקומות: סגור הרשמה'}</button>
         </div>
         ${adding ? `
@@ -332,7 +334,9 @@
             <label class="adm-field"><span>שם מלא</span><input name="name" required maxlength="80" placeholder="איך קוראים לו?"></label>
             <label class="adm-field"><span>טלפון</span><input name="phone" required maxlength="20" inputmode="tel" dir="ltr" placeholder="050-0000000"></label>
             <label class="adm-field"><span>אימייל (לא חובה)</span><input name="email" type="email" maxlength="120" dir="ltr" placeholder="name@example.com"></label>
+            <label class="adm-field"><span>כמה מקומות</span><input name="seats" type="number" min="1" max="20" value="1" inputmode="numeric" dir="ltr"></label>
             <label class="adm-field"><span>איך שילם</span><select class="adm-select adm-select--wide" name="service"><option>שילם בביט</option><option>שילם באשראי</option><option>שילם במזומן / העברה</option><option>עוד לא שילם</option></select></label>
+            <label class="adm-field adm-field--span"><span>למה הוא מגיע (לא חובה)</span><input name="reason" maxlength="500" placeholder="מה הוא אמר שחשוב לו לקבל מהיום"></label>
             <label class="adm-field adm-field--span"><span>הערה (לא חובה)</span><input name="message" maxlength="1000" placeholder="למשל: פנה בוואטסאפ ב-1.12, מגיע עם שותף"></label>
           </div>
           <div class="adm-add__checks">
@@ -354,18 +358,20 @@
               <div class="adm-lead__head">
                 <b>${esc(l.name)}</b>
                 ${paid(l) ? '<span class="adm-pill adm-pill--paid">רכש</span>' : '<span class="adm-pill adm-pill--open">עוד לא רכש</span>'}
+                ${seatsOf(l) > 1 ? `<span class="adm-pill adm-pill--seats">${seatsOf(l)} מקומות</span>` : ''}
                 ${l.service ? `<span class="adm-pill">${esc(l.service)}</span>` : ''}
                 ${l.newsletter ? '<span class="adm-pill adm-pill--consent">אישר דיוור</span>' : ''}
                 ${l.source && l.source !== 'אתר' ? `<span class="adm-pill adm-pill--src">${esc(l.source)}</span>` : ''}
                 <time title="${esc(timeAgo(l.created_at))}">${esc(when(l.created_at))}</time>
               </div>
               ${l.email ? `<p class="adm-lead__msg" dir="ltr" style="text-align:end">${esc(l.email)}</p>` : ''}
+              ${l.reason ? `<p class="adm-lead__msg adm-lead__reason"><b>למה מגיע:</b> ${esc(l.reason)}</p>` : ''}
               ${l.message ? `<p class="adm-lead__msg">${esc(l.message)}</p>` : ''}
               <div class="adm-lead__foot">
                 <button class="adm-btn adm-btn--sm ${paid(l) ? 'adm-btn--ghost-dark' : 'adm-btn--yellow'}" data-paid="${esc(l.id)}" data-value="${paid(l) ? '0' : '1'}">${paid(l) ? 'בטל סימון רכישה' : 'סמן כרכש'}</button>
                 <a class="adm-btn adm-btn--blue adm-btn--sm" href="tel:+${S.intl(l.phone)}" dir="ltr">${esc(l.phone)}</a>
                 <a class="adm-btn adm-btn--wa adm-btn--sm" href="https://wa.me/${S.intl(l.phone)}" target="_blank" rel="noopener">וואטסאפ</a>
-                ${paid(l) ? '' : `<a class="adm-link" href="https://wa.me/${S.intl(l.phone)}?text=${encodeURIComponent('היי ' + l.name + ', כדי לשריין את המקום בסמינר של יום חמישי: ' + regLink())}" target="_blank" rel="noopener">שלח לו קישור הרשמה</a>`}
+                ${paid(l) ? '' : `<a class="adm-link" href="https://wa.me/${S.intl(l.phone)}?text=${encodeURIComponent('היי ' + l.name + ', אחרי התשלום, רק להשאיר פרטים כאן ואתה רשום לסמינר של יום חמישי: ' + regLink())}" target="_blank" rel="noopener">שלח לו את דף האישור</a>`}
                 <select class="adm-select" data-status="${esc(l.id)}" aria-label="סטטוס">
                   ${STATUSES.map(s => `<option ${s === l.status ? 'selected' : ''}>${s}</option>`).join('')}
                 </select>
@@ -384,6 +390,8 @@
             name: f.name.value.trim().slice(0, 80), phone: f.phone.value.trim().slice(0, 20),
             email: f.email.value.trim().slice(0, 120) || null, service: f.service.value,
             message: f.message.value.trim().slice(0, 1000) || null,
+            seats: Math.min(20, Math.max(1, parseInt(f.seats.value, 10) || 1)),
+            reason: f.reason.value.trim().slice(0, 500) || null,
             paid: f.paid.checked, newsletter: f.newsletter.checked, source: 'ידני', status: 'חדש'
           };
           try {
@@ -460,7 +468,7 @@
   }
 
   function downloadCsv(leads) {
-    const cols = [['created_at', 'תאריך'], ['name', 'שם'], ['phone', 'טלפון'], ['email', 'אימייל'], ['paid', 'רכש'], ['newsletter', 'אישור דיוור'], ['service', 'תשלום'], ['source', 'מקור'], ['message', 'הודעה'], ['status', 'סטטוס']];
+    const cols = [['created_at', 'תאריך'], ['name', 'שם'], ['phone', 'טלפון'], ['email', 'אימייל'], ['paid', 'רכש'], ['newsletter', 'אישור דיוור'], ['seats', 'מקומות'], ['service', 'תשלום'], ['source', 'מקור'], ['reason', 'למה מגיע'], ['message', 'הודעה'], ['status', 'סטטוס']];
     const cell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const rows = [cols.map(c => cell(c[1])).join(','), ...leads.map(l => cols.map(([k]) => cell(k === 'created_at' ? new Date(l[k]).toLocaleString('he-IL') : (k === 'paid' || k === 'newsletter') ? (l[k] ? 'כן' : 'לא') : l[k])).join(','))];
     const blob = new Blob(['﻿' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8' });

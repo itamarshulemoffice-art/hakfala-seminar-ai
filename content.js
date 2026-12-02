@@ -140,12 +140,15 @@
       const lead = {
         name: name.slice(0, 80),
         phone: phone.slice(0, 20),
-        service: field('service').value.slice(0, 60) || null,
-        message: field('message').value.trim().slice(0, 1000) || null,
+        service: (field('service') && field('service').value.slice(0, 60)) || null,
+        message: (field('message') && field('message').value.trim().slice(0, 1000)) || null,
         email: (field('email') && field('email').value.trim().slice(0, 120)) || null,
         newsletter: Boolean(field('newsletter') && field('newsletter').checked),
         source: (field('source') && field('source').value.slice(0, 30)) || 'אתר'
       };
+      if (field('seats')) lead.seats = Math.min(20, Math.max(1, parseInt(field('seats').value, 10) || 1));
+      if (field('reason')) lead.reason = field('reason').value.trim().slice(0, 500) || null;
+      if (field('paid') && field('paid').value === '1') lead.paid = true;
       button.disabled = true;
       say('שולח...');
       try {

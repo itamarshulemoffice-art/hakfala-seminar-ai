@@ -351,6 +351,16 @@ html:not(.js) .dayline__piece { inset-inline-start: auto; inset-inline-end: -28p
 .lead__msg--bad { color: #B42318; }
 .lead__done { padding: 28px 10px; text-align: center; font-family: var(--font-head); font-weight: 900; font-size: 24px; color: var(--ink); }
 
+/* ---------- דף אישור הרשמה (register.html) ---------- */
+.reg-page .cta { padding-top: 130px; min-height: 100vh; }
+.reg-hero__ticks { margin-top: 24px; }
+.reg-page .lead { padding-top: 28px; }
+.reg-page .footer { padding: 24px 0 90px; }
+.reg-page .footer__bottom { margin-top: 0; padding-top: 0; border-top: 0; }
+.reg-page .footer__bottom a:hover { color: var(--yellow); }
+@media (min-width: 1000px) { .reg-page .cta { padding-top: 160px; } .reg-page .footer { padding-bottom: 24px; } }
+@media (max-width: 719px) { .reg-page__back { display: none; } }
+
 /* ---------- שאלות נפוצות ---------- */
 .faq { max-width: 820px; }
 .faq details { margin-top: 12px; padding: 20px 26px; border-radius: 22px; background: var(--surface); border: 2px solid transparent; }
