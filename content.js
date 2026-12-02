@@ -121,6 +121,18 @@
     if (!res.ok) throw new Error('lead ' + res.status);
   }
 
+  // ---------- מייל תודה וגיליון: הסקריפט בחשבון Google של בעל העסק (config.js: mailEndpoint, mailToken) ----------
+  function notifyMail(lead) {
+    if (!CFG.mailEndpoint) return;
+    try {
+      fetch(CFG.mailEndpoint, {
+        method: 'POST', mode: 'no-cors', keepalive: true,
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: JSON.stringify({ ...lead, token: CFG.mailToken || '', page: location.pathname })
+      }).catch(() => {});
+    } catch (e) { /* לא עוצרים את ההרשמה בגלל המייל */ }
+  }
+
   // ---------- טופס הפניות ----------
   function setupForm() {
     const form = document.getElementById('lead-form');
@@ -153,6 +165,7 @@
       say('שולח...');
       try {
         await addLead(lead);
+        notifyMail(lead);
         form.querySelectorAll('.lead__field, .lead__submit, .lead__msg').forEach(el => { el.hidden = true; });
         form.querySelector('.lead__done').hidden = false;
       } catch {
