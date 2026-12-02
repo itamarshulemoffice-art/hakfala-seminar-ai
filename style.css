@@ -245,6 +245,34 @@ html:not(.js) .dayline__piece { inset-inline-start: auto; inset-inline-end: -28p
 .who__close { margin: 28px 0 22px; font-size: 22px; font-weight: 400; }
 .who__close strong { font-weight: 900; }
 
+/* ---------- איך מגיעים ---------- */
+.arrive { padding: 96px 0 110px; background: var(--surface); }
+.arrive__grid { display: grid; gap: 22px; }
+.venue { display: grid; gap: 6px; align-content: start; padding: 30px 28px; border-radius: 28px; color: #fff; background: var(--ink); }
+.venue__label { font-size: 14px; font-weight: 700; color: var(--yellow); margin-top: 14px; }
+.venue__label:first-child { margin-top: 0; }
+.venue__addr { font-family: var(--font-head); font-weight: 900; font-size: clamp(28px, 3.4vw, 38px); line-height: 1.1; }
+.venue p { font-size: 17px; color: var(--on-dark); }
+.venue__nav { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.transit { padding: 30px 28px; border-radius: 28px; background: #fff; border: 2px solid var(--line); }
+.transit h3 { font-size: 28px; }
+.transit__intro { margin-top: 8px; color: var(--muted); }
+.transit__block { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+.transit__block b { display: inline-block; padding: 4px 14px; border-radius: 999px; background: var(--ink); color: var(--yellow); font-size: 14px; font-weight: 700; }
+.transit__block ul { display: grid; gap: 10px; margin-top: 12px; }
+.transit__block li { position: relative; padding-inline-start: 26px; font-size: 17px; font-weight: 400; line-height: 1.55; }
+.transit__block li::before { content: ""; position: absolute; inset-inline-start: 0; top: 10px; width: 14px; height: 14px; border-radius: 50%; background: var(--gold-grad); }
+.transit__block li strong { font-weight: 900; }
+.transit__note { margin-top: 18px; font-size: 14px; color: var(--muted); }
+.arrive__map { margin: 22px 0 0; }
+.arrive__map img { width: 100%; border-radius: 28px; border: 2px solid var(--line); box-shadow: var(--shadow-card); }
+.arrive__map figcaption { margin-top: 12px; font-size: 15px; font-weight: 700; color: var(--gold-text); }
+.arrive__cal { display: grid; gap: 14px; justify-items: center; margin-top: 36px; padding: 26px 24px; border-radius: 28px; background: #fff; border: 2px solid var(--yellow); text-align: center; }
+.arrive__cal b { font-family: var(--font-head); font-weight: 900; font-size: 22px; }
+.cal { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.lead__done { display: grid; gap: 14px; justify-items: center; padding: 20px 0 10px; }
+.lead__done p { font-family: var(--font-head); font-weight: 900; font-size: 22px; text-align: center; color: var(--ink); }
+
 /* ---------- מספרים: הבמה ---------- */
 .stats { position: relative; overflow: hidden; padding: 110px 0 120px; color: #fff; background: var(--ink); }
 .stats .head { margin-bottom: 40px; }
@@ -363,6 +391,7 @@ html:not(.js) .dayline__piece { inset-inline-start: auto; inset-inline-end: -28p
   .phone { width: 340px; }
   .block { padding: 40px 48px; gap: 44px; }
   .who { grid-template-columns: 1fr 1.25fr; gap: 72px; }
+  .arrive__grid { grid-template-columns: 1fr 1.4fr; }
   .cta__grid { grid-template-columns: 1.1fr .9fr; gap: 56px; }
   .cta { padding-top: 90px; }
   .footer { padding-bottom: 40px; }
@@ -394,6 +423,8 @@ html:not(.js) .dayline__piece { inset-inline-start: auto; inset-inline-end: -28p
   .dayline__piece svg { width: 28px; height: 28px; }
   @keyframes ride { to { inset-inline-start: calc(100% - 23px); } }
   .move { padding: 18px 16px; gap: 14px; }
+  .venue, .transit { padding: 24px 20px; }
+  .cal .btn, .venue__nav .btn { width: 100%; }
   .move .btn { width: 100%; white-space: normal; text-align: center; }
   .price__pay { padding: 18px 18px 0; }
   .price__num b { font-size: 80px; }

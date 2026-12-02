@@ -34,6 +34,7 @@
       <div class="nav__links">
         <a href="#day">מה קורה ביום</a>
         <a href="#who">למי זה</a>
+        <a href="#arrive">איך מגיעים</a>
         <a href="#faq">שאלות</a>
         <a href="#register">הרשמה</a>
       </div>
@@ -179,7 +180,7 @@
         <ul class="facts rv" data-edit="day.facts" data-type="list" data-label="פרטי היום (מופרדים בפסיקים)">
           <li>יום חמישי 3.12</li>
           <li>9:00 עד 16:00</li>
-          <li>בית שמש</li>
+          <li>נחל גילה 4, בית שמש</li>
           <li>אוכל וכיבוד</li>
           <li>30 משתתפים</li>
         </ul>
@@ -208,12 +209,85 @@
       </div>
     </section>
 
+
+    <!-- איך מגיעים -->
+    <section class="arrive" id="arrive" data-section="איך מגיעים">
+      <div class="wrap">
+        <div class="head rv">
+          <span class="eyebrow"><span class="eyebrow__num">04</span><span data-edit="arrive.eyebrow" data-label="תווית מעל הכותרת">איך מגיעים</span></span>
+          <h2 class="title"><span data-edit="arrive.title1" data-label="כותרת, התחלה">בית שמש. </span><em data-edit="arrive.title2" data-label="כותרת, המילה המודגשת">9:00</em><span data-edit="arrive.title3" data-label="כותרת, סוף"> בדיוק.</span></h2>
+          <p class="head__sub" data-edit="arrive.sub" data-label="משפט מתחת לכותרת" data-type="long">ברכב, באוטובוס מירושלים או מביתר: כל הדרכים כאן. שימו את זה ביומן עכשיו, כדי שלא יהיה "שכחתי".</p>
+        </div>
+
+        <div class="arrive__grid">
+          <div class="venue rv">
+            <span class="venue__label" data-edit="venue.l1" data-label="כתובת, תווית">כתובת</span>
+            <b class="venue__addr" data-edit="venue.addr" data-label="הכתובת">נחל גילה 4, רמת בית שמש א'</b>
+            <p data-edit="venue.name" data-label="שם המקום">בית גוטפלוס. הכניסה בסוף החניה.</p>
+            <div class="venue__nav">
+              <a class="btn btn--gold btn--sm" href="https://waze.com/ul?q=%D7%A0%D7%97%D7%9C%20%D7%92%D7%99%D7%9C%D7%94%204%20%D7%91%D7%99%D7%AA%20%D7%A9%D7%9E%D7%A9&navigate=yes" target="_blank" rel="noopener"><span data-edit="venue.waze" data-label="כפתור Waze">נווט ב-Waze</span></a>
+              <a class="btn btn--ghost-dark btn--sm" href="https://www.google.com/maps/search/?api=1&query=%D7%A0%D7%97%D7%9C%20%D7%92%D7%99%D7%9C%D7%94%204%2C%20%D7%91%D7%99%D7%AA%20%D7%A9%D7%9E%D7%A9" target="_blank" rel="noopener"><span data-edit="venue.gmaps" data-label="כפתור מפות Google">מפות Google</span></a>
+            </div>
+            <span class="venue__label" data-edit="venue.l2" data-label="חניה, תווית">חניה</span>
+            <p data-edit="venue.parking" data-label="הסבר חניה" data-type="long">חונים לאורך פארק איילון הסמוך (רחוב נחל איילון), ויורדים ברגל כ-3 דקות לנחל גילה 4. לא חונים בחניה הצמודה למתחם.</p>
+            <span class="venue__label" data-edit="venue.l3" data-label="הגעה, תווית">מגיעים ב-9:00</span>
+            <p data-edit="venue.time" data-label="הערת זמן" data-type="long">מתחילים בזמן. תנו לעצמכם 10 דקות לחניה ולהליכה, ותגיעו רגועים. יש קפה.</p>
+          </div>
+
+          <div class="transit rv">
+            <h3 data-edit="transit.title" data-label="תחבורה ציבורית, כותרת">בתחבורה ציבורית</h3>
+            <p class="transit__intro" data-edit="transit.intro" data-label="תחבורה ציבורית, הסבר" data-type="long">מירושלים ומביתר מגיעים בנוחות: קו אחד עד בית שמש, ומשם קו פנימי קצר או הליכה מהתחנה על נחל איילון.</p>
+            <div class="transit__block">
+              <b data-edit="transit.1.title" data-label="מקור 1">לבאים מירושלים</b>
+              <ul>
+                <li data-edit="transit.1.a" data-label="מירושלים, אפשרות 1"><strong>קו 617</strong> עד תחנת "איילון", ומשם קווים פנימיים 11, 14 או 15.</li>
+                <li data-edit="transit.1.b" data-label="מירושלים, אפשרות 2"><strong>קו 600</strong> עד נחל איילון (ליד הפארק), ומשם קווים פנימיים 3, 13, 17, 23 או 4א, או הליכה.</li>
+                <li data-edit="transit.1.c" data-label="מירושלים, אפשרות 3"><strong>קו 618</strong> עד נחל רביבים, ומשם קווים פנימיים 3, 13 או 17.</li>
+              </ul>
+            </div>
+            <div class="transit__block">
+              <b data-edit="transit.2.title" data-label="מקור 2">לבאים מביתר עילית</b>
+              <ul>
+                <li data-edit="transit.2.a" data-label="מביתר, אפשרות 1"><strong>קווים 128 או 148</strong> עד נחל איילון (ליד פארק איילון). מהתחנה הולכים כ-5 דקות: חוצים לכיוון החניה של הפארק ויורדים לנחל גילה 4.</li>
+              </ul>
+            </div>
+            <div class="transit__block">
+              <b data-edit="transit.3.title" data-label="מקור 3">מתוך בית שמש</b>
+              <ul>
+                <li data-edit="transit.3.a" data-label="בית שמש, אפשרות 1">קווים פנימיים <strong>14, 15 או 25</strong> עד נחל לוז, והליכה קצרה.</li>
+              </ul>
+            </div>
+            <p class="transit__note" data-edit="transit.note" data-label="הערה על הקווים">כדאי לבדוק זמנים מדויקים באפליקציית מוביט לפני היציאה.</p>
+          </div>
+        </div>
+
+        <figure class="arrive__map rv">
+          <img src="assets/map.jpg" data-edit-img="arrive.map" data-label="מפת ההגעה" alt="מפת הגעה: נחל גילה 4 בסוף החניה, חניה לאורך פארק איילון, ותחנות האוטובוס של הקווים מירושלים ומביתר" width="1600" height="1104" loading="lazy">
+          <figcaption data-edit="arrive.mapcap" data-label="כיתוב המפה">החץ האדום: ההליכה מהחניה בפארק איילון אל הכניסה בנחל גילה 4.</figcaption>
+        </figure>
+
+        <div class="arrive__cal rv">
+          <b data-edit="cal.title" data-label="הוספה ליומן, כותרת">שימו ביומן: יום חמישי 3.12, 9:00 עד 16:00</b>
+          <div class="cal">
+            <a class="btn btn--ink btn--sm" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=%D7%A1%D7%9E%D7%99%D7%A0%D7%A8%20%D7%9E%D7%A0%D7%92%D7%A0%D7%95%D7%A0%D7%99%20%D7%94%D7%9B%D7%A4%D7%9C%D7%94%20%D7%A2%D7%A1%D7%A7%D7%99%D7%AA%20%D7%91%D7%A2%D7%99%D7%93%D7%9F%20%D7%94-AI%20%C2%B7%20%D7%90%D7%99%D7%AA%D7%9E%D7%A8%20%D7%A9%D7%95%D7%9C%D7%9D&dates=20261203T070000Z/20261203T140000Z&details=%D7%99%D7%95%D7%9D%20%D7%A9%D7%9C%D7%9D%20%D7%A2%D7%9D%20%D7%90%D7%99%D7%AA%D7%9E%D7%A8%20%D7%A9%D7%95%D7%9C%D7%9D%20%D7%95%D7%94%D7%A6%D7%95%D7%95%D7%AA%3A%20%D7%9C%D7%9E%D7%99%D7%93%D7%94%2C%20%D7%A4%D7%A8%D7%A7%D7%98%D7%99%D7%A7%D7%94%20%D7%95%D7%91%D7%99%D7%A6%D7%95%D7%A2.%209%3A00%20%D7%A2%D7%93%2016%3A00.%20%D7%97%D7%A0%D7%99%D7%94%20%D7%9C%D7%90%D7%95%D7%A8%D7%9A%20%D7%A4%D7%90%D7%A8%D7%A7%20%D7%90%D7%99%D7%99%D7%9C%D7%95%D7%9F%20%D7%94%D7%A1%D7%9E%D7%95%D7%9A%20%28%D7%9C%D7%90%20%D7%91%D7%97%D7%A0%D7%99%D7%94%20%D7%94%D7%A6%D7%9E%D7%95%D7%93%D7%94%20%D7%9C%D7%9E%D7%AA%D7%97%D7%9D%29.%20%D7%A4%D7%A8%D7%98%D7%99%D7%9D%20%D7%95%D7%93%D7%A8%D7%9B%D7%99%20%D7%94%D7%92%D7%A2%D7%94%3A%20https%3A//itamarshulemoffice-art.github.io/hakfala-seminar-ai/&location=%D7%91%D7%99%D7%AA%20%D7%92%D7%95%D7%98%D7%A4%D7%9C%D7%95%D7%A1%2C%20%D7%A0%D7%97%D7%9C%20%D7%92%D7%99%D7%9C%D7%94%204%2C%20%D7%A8%D7%9E%D7%AA%20%D7%91%D7%99%D7%AA%20%D7%A9%D7%9E%D7%A9%20%D7%90%27%20%28%D7%91%D7%A1%D7%95%D7%A3%20%D7%94%D7%97%D7%A0%D7%99%D7%94%29&ctz=Asia/Jerusalem" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+              <span data-edit="cal.google" data-label="כפתור יומן Google">הוסף ליומן Google</span>
+            </a>
+            <a class="btn btn--outline-ink btn--sm" href="assets/seminar.ics" download="seminar-3-12.ics">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5L12 18l2.5-2.5"/></svg>
+              <span data-edit="cal.apple" data-label="כפתור יומן iPhone/Outlook">ליומן iPhone / Outlook</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- מספרים: הבמה -->
     <section class="stats cut-t" data-section="מספרים">
       <span class="glow glow--4" aria-hidden="true"></span>
       <div class="wrap">
         <div class="head head--light head--center rv">
-          <span class="eyebrow"><span class="eyebrow__num">04</span><span data-edit="stats.eyebrow" data-label="תווית מעל הכותרת">המספרים</span></span>
+          <span class="eyebrow"><span class="eyebrow__num">05</span><span data-edit="stats.eyebrow" data-label="תווית מעל הכותרת">המספרים</span></span>
           <h2 class="title"><span data-edit="stats.title1" data-label="כותרת, התחלה">שלושה מספרים. </span><em data-edit="stats.title2" data-label="כותרת, המילה המודגשת">החלטה</em><span data-edit="stats.title3" data-label="כותרת, סוף"> אחת.</span></h2>
         </div>
         <div class="stats__grid">
@@ -229,7 +303,7 @@
       <span class="cta__outline" aria-hidden="true">39</span>
       <div class="wrap cta__grid">
         <div class="rv">
-          <span class="eyebrow"><span class="eyebrow__num">05</span><span data-edit="cta.eyebrow" data-label="תווית מעל הכותרת">הרשמה. אשראי או ביט</span></span>
+          <span class="eyebrow"><span class="eyebrow__num">06</span><span data-edit="cta.eyebrow" data-label="תווית מעל הכותרת">הרשמה. אשראי או ביט</span></span>
           <h2 class="cta__title"><span data-edit="cta.title1" data-label="כותרת, התחלה">המהלך הבא: </span><em data-edit="cta.title2" data-label="כותרת, המילה המודגשת">39 ₪.</em><span data-edit="cta.title3" data-label="כותרת, סוף"> עכשיו.</span></h2>
           <p class="cta__sub" data-edit="cta.sub" data-label="משפט מתחת לכותרת" data-type="long">כרטיס אשראי בקליק, או ביט למספר. שלושים מקומות, לפי סדר התשלומים.</p>
 
@@ -267,7 +341,7 @@
               <span class="move__num">03</span>
               <div>
                 <b data-edit="move.3.title" data-label="מהלך 3, כותרת">מקבלים אישור מקום</b>
-                <p data-edit="move.3.text" data-label="מהלך 3, הסבר" data-type="long">אחרי התשלום חוזרים אליך בפרטי עם אישור והכתובת המדויקת בבית שמש. מגיעים ב-9:00, רעבים ומוכנים.</p>
+                <p data-edit="move.3.text" data-label="מהלך 3, הסבר" data-type="long">אחרי התשלום חוזרים אליך עם אישור. מגיעים ל"בית גוטפלוס", נחל גילה 4 בבית שמש, ב-9:00, רעבים ומוכנים.</p>
               </div>
             </li>
           </ol>
@@ -328,7 +402,16 @@
             <label class="lead__trap" aria-hidden="true">אל תמלאו את השדה הזה<input name="company" tabindex="-1" autocomplete="off"></label>
             <button class="btn btn--gold btn--lg lead__submit" type="submit"><span data-edit="form.button" data-label="כפתור שליחה">שריינו לי מקום</span></button>
             <p class="lead__msg" role="status" aria-live="polite"></p>
-            <p class="lead__done" hidden data-edit="form.success" data-label="הודעה אחרי שליחה">קיבלנו. נפתחה לך הודעת וואטסאפ עם הפרטים, רק ללחוץ "שלח". נתראה ביום חמישי.</p>
+            <div class="lead__done" hidden><p data-edit="form.success" data-label="הודעה אחרי שליחה">קיבלנו. נפתחה לך הודעת וואטסאפ עם הפרטים, רק ללחוץ "שלח". נתראה ביום חמישי.</p><div class="cal">
+            <a class="btn btn--ink btn--sm" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=%D7%A1%D7%9E%D7%99%D7%A0%D7%A8%20%D7%9E%D7%A0%D7%92%D7%A0%D7%95%D7%A0%D7%99%20%D7%94%D7%9B%D7%A4%D7%9C%D7%94%20%D7%A2%D7%A1%D7%A7%D7%99%D7%AA%20%D7%91%D7%A2%D7%99%D7%93%D7%9F%20%D7%94-AI%20%C2%B7%20%D7%90%D7%99%D7%AA%D7%9E%D7%A8%20%D7%A9%D7%95%D7%9C%D7%9D&dates=20261203T070000Z/20261203T140000Z&details=%D7%99%D7%95%D7%9D%20%D7%A9%D7%9C%D7%9D%20%D7%A2%D7%9D%20%D7%90%D7%99%D7%AA%D7%9E%D7%A8%20%D7%A9%D7%95%D7%9C%D7%9D%20%D7%95%D7%94%D7%A6%D7%95%D7%95%D7%AA%3A%20%D7%9C%D7%9E%D7%99%D7%93%D7%94%2C%20%D7%A4%D7%A8%D7%A7%D7%98%D7%99%D7%A7%D7%94%20%D7%95%D7%91%D7%99%D7%A6%D7%95%D7%A2.%209%3A00%20%D7%A2%D7%93%2016%3A00.%20%D7%97%D7%A0%D7%99%D7%94%20%D7%9C%D7%90%D7%95%D7%A8%D7%9A%20%D7%A4%D7%90%D7%A8%D7%A7%20%D7%90%D7%99%D7%99%D7%9C%D7%95%D7%9F%20%D7%94%D7%A1%D7%9E%D7%95%D7%9A%20%28%D7%9C%D7%90%20%D7%91%D7%97%D7%A0%D7%99%D7%94%20%D7%94%D7%A6%D7%9E%D7%95%D7%93%D7%94%20%D7%9C%D7%9E%D7%AA%D7%97%D7%9D%29.%20%D7%A4%D7%A8%D7%98%D7%99%D7%9D%20%D7%95%D7%93%D7%A8%D7%9B%D7%99%20%D7%94%D7%92%D7%A2%D7%94%3A%20https%3A//itamarshulemoffice-art.github.io/hakfala-seminar-ai/&location=%D7%91%D7%99%D7%AA%20%D7%92%D7%95%D7%98%D7%A4%D7%9C%D7%95%D7%A1%2C%20%D7%A0%D7%97%D7%9C%20%D7%92%D7%99%D7%9C%D7%94%204%2C%20%D7%A8%D7%9E%D7%AA%20%D7%91%D7%99%D7%AA%20%D7%A9%D7%9E%D7%A9%20%D7%90%27%20%28%D7%91%D7%A1%D7%95%D7%A3%20%D7%94%D7%97%D7%A0%D7%99%D7%94%29&ctz=Asia/Jerusalem" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+              <span data-edit="cal.google">הוסף ליומן Google</span>
+            </a>
+            <a class="btn btn--outline-ink btn--sm" href="assets/seminar.ics" download="seminar-3-12.ics">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5L12 18l2.5-2.5"/></svg>
+              <span data-edit="cal.apple">ליומן iPhone / Outlook</span>
+            </a>
+          </div></div>
           </form>
         </div>
       </div>
@@ -338,7 +421,7 @@
     <section class="section" id="faq" data-section="שאלות נפוצות">
       <div class="wrap faq">
         <div class="head head--center rv">
-          <span class="eyebrow"><span class="eyebrow__num">06</span><span data-edit="faq.eyebrow" data-label="תווית מעל הכותרת">שאלות נפוצות</span></span>
+          <span class="eyebrow"><span class="eyebrow__num">07</span><span data-edit="faq.eyebrow" data-label="תווית מעל הכותרת">שאלות נפוצות</span></span>
           <h2 class="title"><span data-edit="faq.title1" data-label="כותרת, התחלה">לפני </span><em data-edit="faq.title2" data-label="כותרת, המילה המודגשת">ההעברה</em></h2>
         </div>
         <details class="rv">
@@ -347,7 +430,7 @@
         </details>
         <details class="rv">
           <summary data-edit="faq.2.q" data-label="שאלה 2">איפה בדיוק בבית שמש?</summary>
-          <p data-edit="faq.2.a" data-label="תשובה 2" data-type="long">בבית שמש. הכתובת המדויקת נשלחת בפרטי לכל מי שנרשם, יחד עם אישור המקום.</p>
+          <p data-edit="faq.2.a" data-label="תשובה 2" data-type="long">בבית גוטפלוס, נחל גילה 4, רמת בית שמש א'. הכניסה בסוף החניה. חונים לאורך פארק איילון הסמוך, לא בחניה הצמודה למתחם. כל הקווים מירושלים ומביתר במקטע "איך מגיעים".</p>
         </details>
         <details class="rv">
           <summary data-edit="faq.3.q" data-label="שאלה 3">מה כולל המחיר?</summary>
