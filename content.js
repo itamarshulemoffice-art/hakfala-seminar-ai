@@ -143,7 +143,8 @@
         service: field('service').value.slice(0, 60) || null,
         message: field('message').value.trim().slice(0, 1000) || null,
         email: (field('email') && field('email').value.trim().slice(0, 120)) || null,
-        newsletter: Boolean(field('newsletter') && field('newsletter').checked)
+        newsletter: Boolean(field('newsletter') && field('newsletter').checked),
+        source: (field('source') && field('source').value.slice(0, 30)) || 'אתר'
       };
       button.disabled = true;
       say('שולח...');

@@ -82,6 +82,19 @@
 .adm-chip--action { margin-inline-start: auto; border-style: dashed; }
 .adm-chip[disabled] { opacity: .5; cursor: default; }
 @media (max-width: 560px) { .adm-stats--4 { grid-template-columns: repeat(2, 1fr); } }
+.adm-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.adm-btn--danger { color: #fff; background: #B42318; }
+.adm-pill--src { color: #5B21B6; background: #EFE9FE; }
+.adm-add { padding: 20px; margin-bottom: 14px; border: 2px solid var(--a-yellow); }
+.adm-add h3 { font-size: 20px; margin-bottom: 12px; }
+.adm-add__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.adm-field--span { grid-column: 1 / -1; }
+.adm-select--wide { width: 100%; border-radius: 14px; }
+.adm-add__checks { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 14px; font-weight: 700; }
+.adm-add__checks input { width: 18px; height: 18px; margin-inline-end: 6px; vertical-align: -3px; accent-color: var(--a-teal); }
+.adm-add__foot { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+.adm-add__msg { font-size: 14px; font-weight: 700; color: #B42318; }
+@media (max-width: 560px) { .adm-add__grid { grid-template-columns: 1fr; } }
 .adm-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
 .adm-chip { padding: 7px 16px; border: 2px solid var(--a-line); border-radius: 999px; background: #fff; font-weight: 700; color: var(--a-blue); cursor: pointer; }
 .adm-chip--on { color: var(--a-ink); border-color: var(--a-yellow); background: var(--a-yellow); }

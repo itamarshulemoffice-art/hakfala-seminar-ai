@@ -64,6 +64,16 @@ button { font: inherit; cursor: pointer; }
 .wrap { max-width: var(--max); margin: 0 auto; padding: 0 20px; }
 .section { padding: 96px 0; }
 
+/* ---------- הרשמה סגורה (נשלט מאזור הניהול) ---------- */
+.closed-note { display: none; }
+.reg-closed .closed-note { display: grid; gap: 10px; justify-items: start; max-width: 560px; margin-top: 28px; padding: 22px 24px; border-radius: 22px; border: 2px solid var(--yellow); background: rgb(0 0 0 / .55); color: #fff; }
+.reg-closed .closed-note--dark { background: var(--stage-2); margin-top: 0; margin-bottom: 20px; }
+.closed-note b { font-family: var(--font-head); font-weight: 900; font-size: 28px; color: var(--yellow); }
+.closed-note span { font-size: 17px; color: var(--on-dark); }
+.reg-closed .pay, .reg-closed .hero__actions, .reg-closed .moves, .reg-closed .price, .reg-closed .cta__bank, .reg-closed .float--tag { display: none !important; }
+.bit-note { padding: 14px 28px 0; font-size: 16px; color: var(--muted); }
+.bit-note b { color: var(--gold-text); }
+
 /* ---------- מעברים אלכסוניים בין מקטע כהה לבהיר ---------- */
 .cut-b { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 calc(100% - var(--cut))); padding-bottom: calc(var(--cut) + 40px) !important; }
 .cut-t { clip-path: polygon(0 var(--cut), 100% 0, 100% 100%, 0 100%); margin-top: calc(var(--cut) * -1); padding-top: calc(var(--cut) + 60px) !important; }

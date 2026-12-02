@@ -57,6 +57,24 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // ---------- הרשמה סגורה: מאזור הניהול כותבים "סגור" ----------
+  const regStatus = document.querySelector('.reg-status');
+  const applyRegStatus = () => document.body.classList.toggle('reg-closed', (regStatus && regStatus.textContent.trim()) === 'סגור');
+  if (regStatus) {
+    applyRegStatus();
+    new MutationObserver(applyRegStatus).observe(regStatus, { childList: true, characterData: true, subtree: true });
+  }
+
+  // ---------- קישור הרשמה למי ששילם בביט: ?src=bit ----------
+  const src = new URLSearchParams(location.search).get('src');
+  if (src === 'bit' && form) {
+    if (form.elements.service) form.elements.service.value = 'שילמתי בביט';
+    if (form.elements.source) form.elements.source.value = 'קישור ביט';
+    const note = document.querySelector('.bit-note');
+    if (note) note.hidden = false;
+    setTimeout(() => { const el = document.getElementById('register'); if (el) el.scrollIntoView(); }, 300);
+  }
+
   // ---------- העתקת המספר לביט ----------
   document.querySelectorAll('[data-copy-phone]').forEach(btn => {
     const label = btn.querySelector('span');

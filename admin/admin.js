@@ -38,6 +38,11 @@
       const { error } = await sb.from('leads').update(patch).eq('id', id);
       if (error) throw error;
     },
+    async addLead(lead) {
+      const { data, error } = await sb.from('leads').insert(lead).select().single();
+      if (error) throw error;
+      return data;
+    },
     async deleteLead(id) {
       const { error } = await sb.from('leads').delete().eq('id', id);
       if (error) throw error;
@@ -69,6 +74,13 @@
       const lead = leads.find(l => l.id === id);
       if (lead) Object.assign(lead, patch);
       S.demo.setLeads(leads);
+    },
+    async addLead(lead) {
+      const leads = S.demo.getLeads();
+      const row = { id: String(Date.now()), created_at: new Date().toISOString(), ...lead };
+      leads.unshift(row);
+      S.demo.setLeads(leads);
+      return row;
     },
     async deleteLead(id) { S.demo.setLeads(S.demo.getLeads().filter(l => l.id !== id)); },
     async saveContent(map) {
@@ -110,9 +122,9 @@
     const ago = min => new Date(Date.now() - min * 60000).toISOString();
     const leads = S.demo.getLeads();
     leads.push(
-      { id: 'demo-1', created_at: ago(25), name: 'רונית לוי (דוגמה)', phone: '050-1234567', email: 'ronit@example.com', newsletter: true, paid: true, service: 'שילמתי בביט', message: 'סטודיו לעיצוב, מגיעה עם שותפה', status: 'חדש' },
-      { id: 'demo-2', created_at: ago(60 * 26), name: 'יוסי כהן (דוגמה)', phone: '052-7654321', newsletter: false, paid: false, service: 'רוצה העברה בנקאית', message: 'חברת שיפוצים', status: 'בטיפול' },
-      { id: 'demo-3', created_at: ago(60 * 24 * 3), name: 'מיכל אברהם (דוגמה)', phone: '054-1112233', newsletter: true, paid: false, service: 'אעביר בביט היום', message: '', status: 'נסגר' }
+      { id: 'demo-1', created_at: ago(25), name: 'רונית לוי (דוגמה)', phone: '050-1234567', email: 'ronit@example.com', newsletter: true, paid: true, source: 'אתר', service: 'שילמתי בביט', message: 'סטודיו לעיצוב, מגיעה עם שותפה', status: 'חדש' },
+      { id: 'demo-2', created_at: ago(60 * 26), name: 'יוסי כהן (דוגמה)', phone: '052-7654321', newsletter: false, paid: false, source: 'ידני', service: 'רוצה העברה בנקאית', message: 'חברת שיפוצים', status: 'בטיפול' },
+      { id: 'demo-3', created_at: ago(60 * 24 * 3), name: 'מיכל אברהם (דוגמה)', phone: '054-1112233', newsletter: true, paid: false, source: 'קישור ביט', service: 'אעביר בביט היום', message: '', status: 'נסגר' }
     );
     S.demo.setLeads(leads);
     S.demo.markSeeded();
@@ -282,24 +294,56 @@
     const FILTERS = ['הכל', 'רכשו', 'נרשמו ולא רכשו', 'אישרו דיוור'];
     const paid = l => Boolean(l.paid);
     const match = l => leadFilter === 'רכשו' ? paid(l) : leadFilter === 'נרשמו ולא רכשו' ? !paid(l) : leadFilter === 'אישרו דיוור' ? Boolean(l.newsletter) : true;
+    const when = iso => new Date(iso).toLocaleString('he-IL', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const sameDay = (iso, d) => new Date(iso).toDateString() === d.toDateString();
+    const regLink = () => location.origin + location.pathname.replace(/\?.*$/, '') + '?src=bit#register';
+    let adding = false;
 
     const draw = () => {
       const bought = leads.filter(paid).length;
       const pending = leads.length - bought;
       const consent = leads.filter(l => l.newsletter).length;
+      const today = new Date(); const yday = new Date(Date.now() - 864e5);
+      const nToday = leads.filter(l => sameDay(l.created_at, today)).length;
+      const nYday = leads.filter(l => sameDay(l.created_at, yday)).length;
+      const closed = (S.current('reg.status') || '').trim() === 'סגור';
       root.querySelector('[data-count="leads"]').textContent = pending || '';
       const list = leads.filter(match);
       main.innerHTML = `
         <div class="adm-head">
-          <div><h2>נרשמים לסמינר</h2><p>כל מי שמילא "שריינו לי מקום" באתר. מי ששילם בדף התשלום או בביט מסמנים כאן כ"רכש".</p></div>
+          <div><h2>נרשמים לסמינר</h2><p>${leads.length ? `סה"כ ${leads.length}. היום נרשמו ${nToday}, אתמול ${nYday}. מי ששילם בביט או במזומן מסמנים כאן כ"רכש".` : 'כל מי שנרשם באתר, בקישור הביט או ידנית יופיע כאן.'}</p></div>
           <button class="adm-btn adm-btn--ghost-dark adm-btn--sm" data-csv ${leads.length ? '' : 'disabled'}>הורדה לאקסל</button>
         </div>
         <div class="adm-stats adm-stats--4">
           <div class="adm-stat adm-stat--paid"><b>${bought}</b><span>רכשו</span></div>
           <div class="adm-stat adm-stat--0"><b>${pending}</b><span>נרשמו ולא רכשו</span></div>
           <div class="adm-stat adm-stat--2"><b>${consent}</b><span>אישרו דיוור</span></div>
-          <div class="adm-stat"><b>${leads.length}</b><span>סה"כ נרשמים</span></div>
+          <div class="adm-stat"><b>${30 - bought > 0 ? 30 - bought : 0}</b><span>מקומות שנשארו מ-30</span></div>
         </div>
+        <div class="adm-tools">
+          <button class="adm-btn adm-btn--yellow adm-btn--sm" data-add-toggle>${adding ? 'סגור את הטופס' : '+ הוסף נרשם ידנית'}</button>
+          <button class="adm-btn adm-btn--ghost-dark adm-btn--sm" data-copy-link>העתק קישור הרשמה למי ששילם בביט</button>
+          <button class="adm-btn adm-btn--sm ${closed ? 'adm-btn--wa' : 'adm-btn--danger'}" data-reg-toggle>${closed ? 'ההרשמה סגורה. לפתוח מחדש' : 'נגמרו המקומות: סגור הרשמה'}</button>
+        </div>
+        ${adding ? `
+        <form class="adm-card adm-add" id="adm-add-form">
+          <h3>נרשם חדש</h3>
+          <div class="adm-add__grid">
+            <label class="adm-field"><span>שם מלא</span><input name="name" required maxlength="80" placeholder="איך קוראים לו?"></label>
+            <label class="adm-field"><span>טלפון</span><input name="phone" required maxlength="20" inputmode="tel" dir="ltr" placeholder="050-0000000"></label>
+            <label class="adm-field"><span>אימייל (לא חובה)</span><input name="email" type="email" maxlength="120" dir="ltr" placeholder="name@example.com"></label>
+            <label class="adm-field"><span>איך שילם</span><select class="adm-select adm-select--wide" name="service"><option>שילם בביט</option><option>שילם באשראי</option><option>שילם במזומן / העברה</option><option>עוד לא שילם</option></select></label>
+            <label class="adm-field adm-field--span"><span>הערה (לא חובה)</span><input name="message" maxlength="1000" placeholder="למשל: פנה בוואטסאפ ב-1.12, מגיע עם שותף"></label>
+          </div>
+          <div class="adm-add__checks">
+            <label><input type="checkbox" name="paid" checked> כבר שילם (ייספר כ"רכש")</label>
+            <label><input type="checkbox" name="newsletter"> אישר לקבל דיוור</label>
+          </div>
+          <div class="adm-add__foot">
+            <button class="adm-btn adm-btn--yellow" type="submit">שמור נרשם</button>
+            <span class="adm-add__msg"></span>
+          </div>
+        </form>` : ''}
         <div class="adm-filters">
           ${FILTERS.map(s => `<button class="adm-chip ${s === leadFilter ? 'adm-chip--on' : ''}" data-filter="${s}">${s}</button>`).join('')}
           <button class="adm-chip adm-chip--action" data-copy-list ${consent ? '' : 'disabled'}>העתק טלפונים לדיוור (${consent})</button>
@@ -312,7 +356,8 @@
                 ${paid(l) ? '<span class="adm-pill adm-pill--paid">רכש</span>' : '<span class="adm-pill adm-pill--open">עוד לא רכש</span>'}
                 ${l.service ? `<span class="adm-pill">${esc(l.service)}</span>` : ''}
                 ${l.newsletter ? '<span class="adm-pill adm-pill--consent">אישר דיוור</span>' : ''}
-                <time>${esc(timeAgo(l.created_at))}</time>
+                ${l.source && l.source !== 'אתר' ? `<span class="adm-pill adm-pill--src">${esc(l.source)}</span>` : ''}
+                <time title="${esc(timeAgo(l.created_at))}">${esc(when(l.created_at))}</time>
               </div>
               ${l.email ? `<p class="adm-lead__msg" dir="ltr" style="text-align:end">${esc(l.email)}</p>` : ''}
               ${l.message ? `<p class="adm-lead__msg">${esc(l.message)}</p>` : ''}
@@ -320,6 +365,7 @@
                 <button class="adm-btn adm-btn--sm ${paid(l) ? 'adm-btn--ghost-dark' : 'adm-btn--yellow'}" data-paid="${esc(l.id)}" data-value="${paid(l) ? '0' : '1'}">${paid(l) ? 'בטל סימון רכישה' : 'סמן כרכש'}</button>
                 <a class="adm-btn adm-btn--blue adm-btn--sm" href="tel:+${S.intl(l.phone)}" dir="ltr">${esc(l.phone)}</a>
                 <a class="adm-btn adm-btn--wa adm-btn--sm" href="https://wa.me/${S.intl(l.phone)}" target="_blank" rel="noopener">וואטסאפ</a>
+                ${paid(l) ? '' : `<a class="adm-link" href="https://wa.me/${S.intl(l.phone)}?text=${encodeURIComponent('היי ' + l.name + ', כדי לשריין את המקום בסמינר של יום חמישי: ' + regLink())}" target="_blank" rel="noopener">שלח לו קישור הרשמה</a>`}
                 <select class="adm-select" data-status="${esc(l.id)}" aria-label="סטטוס">
                   ${STATUSES.map(s => `<option ${s === l.status ? 'selected' : ''}>${s}</option>`).join('')}
                 </select>
@@ -327,12 +373,53 @@
               </div>
             </article>`).join('') : `<p class="adm-empty">${leads.length ? 'אין נרשמים בסינון הזה.' : 'עוד אין נרשמים. כשמישהו ימלא את הטופס באתר, הוא יופיע כאן.'}</p>`}
         </div>`;
+      const addForm = main.querySelector('#adm-add-form');
+      if (addForm) {
+        addForm.onsubmit = async e => {
+          e.preventDefault();
+          const f = addForm.elements;
+          const msg = addForm.querySelector('.adm-add__msg');
+          if (!f.name.value.trim() || S.digits(f.phone.value).length < 9) { msg.textContent = 'צריך שם וטלפון תקין.'; return; }
+          const lead = {
+            name: f.name.value.trim().slice(0, 80), phone: f.phone.value.trim().slice(0, 20),
+            email: f.email.value.trim().slice(0, 120) || null, service: f.service.value,
+            message: f.message.value.trim().slice(0, 1000) || null,
+            paid: f.paid.checked, newsletter: f.newsletter.checked, source: 'ידני', status: 'חדש'
+          };
+          try {
+            const row = await api.addLead(lead);
+            leads.unshift(row || lead);
+            adding = false; leadFilter = 'הכל';
+            draw();
+            toast('הנרשם נוסף');
+          } catch (err) { msg.textContent = 'השמירה נכשלה. ' + (err.message || ''); }
+        };
+        addForm.querySelector('[name="name"]').focus();
+      }
     };
     draw();
 
     main.onclick = async e => {
       const f = e.target.closest('[data-filter]');
       if (f) { leadFilter = f.dataset.filter; draw(); return; }
+      if (e.target.closest('[data-add-toggle]')) { adding = !adding; draw(); return; }
+      if (e.target.closest('[data-copy-link]')) {
+        try { await navigator.clipboard.writeText(regLink()); toast('הקישור הועתק. שלחו אותו למי ששילם בביט.'); }
+        catch { prompt('העתיקו את הקישור:', regLink()); }
+        return;
+      }
+      if (e.target.closest('[data-reg-toggle]')) {
+        const closed = (S.current('reg.status') || '').trim() === 'סגור';
+        const next = closed ? 'פתוח' : 'סגור';
+        if (!closed && !confirm('לסגור את ההרשמה? כפתורי התשלום והטופס יירדו מהדף מיד.')) return;
+        try {
+          await api.saveContent({ 'reg.status': next });
+          S.preview('reg.status', next);
+          draw();
+          toast(next === 'סגור' ? 'ההרשמה נסגרה. הדף מציג "נגמרו המקומות".' : 'ההרשמה פתוחה שוב.');
+        } catch { toast('לא הצלחנו לשנות את מצב ההרשמה', true); }
+        return;
+      }
       const p = e.target.closest('[data-paid]');
       if (p) {
         const value = p.dataset.value === '1';
@@ -373,7 +460,7 @@
   }
 
   function downloadCsv(leads) {
-    const cols = [['created_at', 'תאריך'], ['name', 'שם'], ['phone', 'טלפון'], ['email', 'אימייל'], ['paid', 'רכש'], ['newsletter', 'אישור דיוור'], ['service', 'תשלום'], ['message', 'הודעה'], ['status', 'סטטוס']];
+    const cols = [['created_at', 'תאריך'], ['name', 'שם'], ['phone', 'טלפון'], ['email', 'אימייל'], ['paid', 'רכש'], ['newsletter', 'אישור דיוור'], ['service', 'תשלום'], ['source', 'מקור'], ['message', 'הודעה'], ['status', 'סטטוס']];
     const cell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const rows = [cols.map(c => cell(c[1])).join(','), ...leads.map(l => cols.map(([k]) => cell(k === 'created_at' ? new Date(l[k]).toLocaleString('he-IL') : (k === 'paid' || k === 'newsletter') ? (l[k] ? 'כן' : 'לא') : l[k])).join(','))];
     const blob = new Blob(['﻿' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8' });
