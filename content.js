@@ -116,17 +116,51 @@
     return Object.fromEntries(rows.map(r => [r.key, r.value]));
   }
 
+  // ---------- שחזור: הרשמות שנשמרו רק בדפדפן (לפני החיבור לגיליון, או כשהשליחה נכשלה) ----------
+  // בכל כניסה לדף, הדפדפן של הנרשם שולח לגיליון כל הרשמה שעוד לא הגיעה. כך אף נרשם לא הולך לאיבוד.
+  const PENDING = 'seminar-ai-pending';
+  function queueLead(lead) {
+    const q = readJSON(PENDING, []);
+    q.push({ ...lead, queued_at: new Date().toISOString() });
+    writeJSON(PENDING, q);
+  }
+  async function postSheet(lead) {
+    const res = await fetch(CFG.mailEndpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+      body: JSON.stringify({ ...lead, token: CFG.mailToken || '', page: location.pathname })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!data.ok) throw new Error('sheet ' + (data.error || res.status));
+  }
+  async function flushPending() {
+    if (!SHEET || new URLSearchParams(location.search).has('admin')) return;
+    // הרשמות מתקופת "מצב הדגמה" (בלי נתוני הדוגמה של הדשבורד)
+    const old = readJSON(STORE.leads, []).filter(l => l && l.name && !String(l.id || '').startsWith('demo-') && !l.synced);
+    const pend = readJSON(PENDING, []);
+    if (!old.length && !pend.length) return;
+    const all = [...old, ...pend];
+    const failed = [];
+    for (const l of all) {
+      const lead = {
+        name: l.name, phone: l.phone, email: l.email || null, seats: l.seats, service: l.service || null,
+        reason: l.reason || null, newsletter: Boolean(l.newsletter), paid: Boolean(l.paid),
+        source: l.source || 'אתר',
+        message: ['שוחזר מהדפדפן', l.created_at || l.queued_at || '', l.message || ''].filter(Boolean).join(' · ')
+      };
+      try { await postSheet(lead); } catch { failed.push(l); }
+    }
+    writeJSON(STORE.leads, readJSON(STORE.leads, []).map(l => (old.includes(l) || old.some(o => o.id === l.id)) && !failed.some(f => f.id === l.id) ? { ...l, synced: true } : l));
+    writeJSON(PENDING, failed.filter(f => pend.includes(f)));
+  }
+
   async function addLead(lead) {
     if (SHEET) {
-      // הסקריפט רושם בגיליון ושולח את מייל התודה. מחכים לתשובה כדי לדעת שנשמר.
-      const res = await fetch(CFG.mailEndpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-        body: JSON.stringify({ ...lead, token: CFG.mailToken || '', page: location.pathname })
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!data.ok) throw new Error('sheet ' + (data.error || res.status));
-      return;
+      try { return await postSheet(lead); } catch (err) {
+        // לא מאבדים את הנרשם: נשמר בדפדפן ויישלח שוב בכניסה הבאה, והוואטסאפ עם הפרטים כבר נפתח
+        queueLead(lead);
+        throw err;
+      }
     }
     if (!LIVE) {
       const leads = readJSON(STORE.leads, []);
@@ -202,6 +236,7 @@
     try { Object.assign(state, await loadContent()); } catch { /* נשארים עם התוכן המקורי */ }
     apply(state);
     setupForm();
+    flushPending().catch(() => {});
 
     if (new URLSearchParams(location.search).has('admin')) {
       const css = document.createElement('link');
