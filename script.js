@@ -1,4 +1,4 @@
-// הופעה עדינה בגלילה, ספירה לאחור ליום חמישי, והעתקת המספר לביט.
+// הופעה עדינה בגלילה, ספירה לאחור ליום הסמינר, והעתקת המספר לביט.
 // המחלקה js נוספת כבר בראש העמוד. בלי JavaScript, הכל מוצג כרגיל.
 document.addEventListener('DOMContentLoaded', () => {
   // ---------- הופעה בגלילה, פעם אחת בלבד ----------
@@ -17,7 +17,7 @@ document.addEventListener('DOMContentLoaded', () => {
     items.forEach(el => io.observe(el));
   }
 
-  // ---------- ספירה לאחור עד 9:00 ביום חמישי ----------
+  // ---------- ספירה לאחור עד 9:00 ביום הסמינר ----------
   const count = document.getElementById('countdown');
   if (count) {
     const start = new Date(count.dataset.target).getTime();
@@ -52,7 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const meta = document.querySelector('meta[name="lazy:whatsapp"]');
       const digits = ((meta && meta.getAttribute('content')) || '053-331-5315').replace(/\D/g, '');
       const intl = digits.startsWith('972') ? digits : '972' + digits.replace(/^0/, '');
-      const text = ['היי איתמר, אני נרשם לסמינר של יום חמישי בבית שמש.', 'שם: ' + v('name'), 'טלפון: ' + v('phone'), 'תשלום: ' + v('service'), v('email') ? 'אימייל: ' + v('email') : '', v('seats') ? 'מקומות: ' + v('seats') : '', v('reason') ? 'למה אני מגיע: ' + v('reason') : '', 'אישור דיוור: ' + (form.elements.newsletter && form.elements.newsletter.checked ? 'כן' : 'לא'), v('message') ? 'תחום: ' + v('message') : ''].filter(Boolean).join('\n');
+      const text = ['היי איתמר, אני נרשם לסמינר של יום ראשון 13.12 בבני ברק.', 'שם: ' + v('name'), 'טלפון: ' + v('phone'), 'תשלום: ' + v('service'), v('email') ? 'אימייל: ' + v('email') : '', v('seats') ? 'מקומות: ' + v('seats') : '', v('reason') ? 'למה אני מגיע: ' + v('reason') : '', 'אישור דיוור: ' + (form.elements.newsletter && form.elements.newsletter.checked ? 'כן' : 'לא'), v('message') ? 'תחום: ' + v('message') : ''].filter(Boolean).join('\n');
       window.open('https://wa.me/' + intl + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
     });
   }

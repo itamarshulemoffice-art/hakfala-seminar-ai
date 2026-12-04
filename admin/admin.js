@@ -483,7 +483,7 @@
                 <button class="adm-btn adm-btn--sm ${paid(l) ? 'adm-btn--ghost-dark' : 'adm-btn--yellow'}" data-paid="${esc(l.id)}" data-value="${paid(l) ? '0' : '1'}">${paid(l) ? 'בטל סימון רכישה' : 'סמן כרכש'}</button>
                 <a class="adm-btn adm-btn--blue adm-btn--sm" href="tel:+${S.intl(l.phone)}" dir="ltr">${esc(l.phone)}</a>
                 <a class="adm-btn adm-btn--wa adm-btn--sm" href="https://wa.me/${S.intl(l.phone)}" target="_blank" rel="noopener">וואטסאפ</a>
-                ${paid(l) ? '' : `<a class="adm-link" href="https://wa.me/${S.intl(l.phone)}?text=${encodeURIComponent('היי ' + l.name + ', אחרי התשלום, רק להשאיר פרטים כאן ואתה רשום לסמינר של יום חמישי: ' + regLink())}" target="_blank" rel="noopener">שלח לו את דף האישור</a>`}
+                ${paid(l) ? '' : `<a class="adm-link" href="https://wa.me/${S.intl(l.phone)}?text=${encodeURIComponent('היי ' + l.name + ', אחרי התשלום, רק להשאיר פרטים כאן ואתה רשום לסמינר של יום ראשון 13.12: ' + regLink())}" target="_blank" rel="noopener">שלח לו את דף האישור</a>`}
                 <select class="adm-select" data-status="${esc(l.id)}" aria-label="סטטוס">
                   ${STATUSES.map(s => `<option ${s === l.status ? 'selected' : ''}>${s}</option>`).join('')}
                 </select>

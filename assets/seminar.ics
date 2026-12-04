@@ -1,6 +1,6 @@
 BEGIN:VCALENDAR
 VERSION:2.0
-PRODID:-//הכפלה עסקית//סמינר 3.12//HE
+PRODID:-//הכפלה עסקית//סמינר 13.12//HE
 CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VTIMEZONE
@@ -19,18 +19,18 @@ RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
 END:DAYLIGHT
 END:VTIMEZONE
 BEGIN:VEVENT
-UID:seminar-ai-20261203@hakfala
+UID:seminar-ai-20261213@hakfala
 DTSTAMP:20261202T000000Z
-DTSTART;TZID=Asia/Jerusalem:20261203T090000
-DTEND;TZID=Asia/Jerusalem:20261203T160000
+DTSTART;TZID=Asia/Jerusalem:20261213T090000
+DTEND;TZID=Asia/Jerusalem:20261213T170000
 SUMMARY:סמינר מנגנוני הכפלה עסקית בעידן ה-AI · איתמר שולם
-LOCATION:בית גוטפלוס\, נחל גילה 4\, רמת בית שמש א' (בסוף החניה)
-DESCRIPTION:יום שלם עם איתמר שולם והצוות: למידה\, פרקטיקה וביצוע. 9:00 עד 16:00. חניה לאורך פארק איילון הסמוך (לא בחניה הצמודה למתחם). פרטים ודרכי הגעה: https://itamarshulemoffice-art.github.io/hakfala-seminar-ai/
+LOCATION:בני ברק
+DESCRIPTION:יום שלם עם איתמר שולם והצוות: למידה\, פרקטיקה וביצוע. 9:00 עד 17:00\, בני ברק. הכתובת המדויקת נשלחת לנרשמים.
 URL:https://itamarshulemoffice-art.github.io/hakfala-seminar-ai/
 BEGIN:VALARM
 TRIGGER:-PT12H
 ACTION:DISPLAY
-DESCRIPTION:מחר הסמינר. 9:00 בבית שמש. חניה בפארק איילון.
+DESCRIPTION:מחר הסמינר. 9:00 בבני ברק.
 END:VALARM
 END:VEVENT
 END:VCALENDAR

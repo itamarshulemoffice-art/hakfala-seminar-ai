@@ -468,3 +468,6 @@ html:not(.js) .dayline__piece { inset-inline-start: auto; inset-inline-end: -28p
   .js .rv { opacity: 1; transform: none; transition: none; }
   .btn:hover, .block:hover { transform: none; }
 }
+
+/* 13.12: בלי מקטע תחבורה ומפה, כרטיס הכתובת לרוחב מלא */
+.arrive__grid { grid-template-columns: 1fr; }
