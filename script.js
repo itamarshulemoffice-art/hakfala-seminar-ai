@@ -108,6 +108,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (first) setTimeout(() => first.focus({ preventScroll: true }), 450);
   }));
 
+  // ---------- הכפתור הצף יורד כשהטופס על המסך, כדי לא להסתיר את כפתור השליחה ----------
+  const sticky = document.querySelector('.sticky-cta');
+  const regBox = document.getElementById('lead-form');
+  if (sticky && regBox && 'IntersectionObserver' in window) {
+    new IntersectionObserver(es => es.forEach(en => sticky.classList.toggle('is-off', en.isIntersecting)), { threshold: 0.05 }).observe(regBox);
+  }
+
   // ---------- סרטוני העדויות: לחיצה על התמונה מנגנת, ורק סרטון אחד מתנגן בכל רגע ----------
   const allVideos = Array.from(document.querySelectorAll('video'));
   document.querySelectorAll('.tcard__poster').forEach(btn => {
