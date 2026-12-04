@@ -395,8 +395,13 @@
 
     const FILTERS = ['הכל', 'רכשו', 'נרשמו ולא רכשו', 'אישרו דיוור'];
     const TRASH = 'סל המחזור';
-    const alive = () => leads.filter(l => !l.deleted_at);
-    const trashed = () => leads.filter(l => l.deleted_at);
+    // שני סמינרים באותו אזור ניהול: סמינר 1 (3.12, בית שמש) וסמינר 2 (13.12, בני ברק). כל מי שנרשם מ-4.12 שייך לסמינר 2.
+    const SEMINARS = { '2': 'סמינר 2 · 13.12 בני ברק', '1': 'סמינר 1 · 3.12 בית שמש' };
+    const SEM2_FROM = new Date('2026-12-04T00:00:00+02:00').getTime();
+    let seminar = '2';
+    const semOf = l => (/סמינר 2/.test(l.source || '') || new Date(l.created_at).getTime() >= SEM2_FROM) ? '2' : '1';
+    const alive = () => leads.filter(l => !l.deleted_at && semOf(l) === seminar);
+    const trashed = () => leads.filter(l => l.deleted_at && semOf(l) === seminar);
     const paid = l => Boolean(l.paid);
     const seatsOf = l => Math.max(1, parseInt(l.seats, 10) || 1);
     const match = l => leadFilter === 'רכשו' ? paid(l) : leadFilter === 'נרשמו ולא רכשו' ? !paid(l) : leadFilter === 'אישרו דיוור' ? Boolean(l.newsletter) : true;
@@ -415,12 +420,12 @@
       const nToday = live.filter(l => sameDay(l.created_at, today)).length;
       const nYday = live.filter(l => sameDay(l.created_at, yday)).length;
       const inTrash = leadFilter === TRASH;
-      const closed = (S.current('reg.status') || '').trim() === 'סגור';
+      const closed = (S.current('reg2.status') || '').trim() === 'סגור';
       root.querySelector('[data-count="leads"]').textContent = pending || '';
       const list = inTrash ? trashed() : live.filter(match);
       main.innerHTML = `
         <div class="adm-head">
-          <div><h2>נרשמים לסמינר</h2><p>${live.length ? `סה"כ ${live.length}. היום נרשמו ${nToday}, אתמול ${nYday}. מי ששילם בביט או במזומן מסמנים כאן כ"רכש".` : 'כל מי שנרשם באתר, בקישור הביט או ידנית יופיע כאן.'}</p></div>
+          <div><div class="adm-filters" style="margin:0 0 10px">${Object.entries(SEMINARS).map(([k, t]) => `<button class="adm-chip ${k === seminar ? 'adm-chip--on' : ''}" data-seminar="${k}">${t}</button>`).join('')}</div><h2>נרשמים: ${SEMINARS[seminar]}</h2><p>${live.length ? `סה"כ ${live.length}. היום נרשמו ${nToday}, אתמול ${nYday}. מי ששילם בביט או במזומן מסמנים כאן כ"רכש".` : 'כל מי שנרשם באתר, בקישור הביט או ידנית יופיע כאן.'}</p></div>
           <button class="adm-btn adm-btn--ghost-dark adm-btn--sm" data-csv ${live.length ? '' : 'disabled'}>הורדה לאקסל</button>
         </div>
         <div class="adm-stats adm-stats--4">
@@ -504,7 +509,7 @@
             message: f.message.value.trim().slice(0, 1000) || null,
             seats: Math.min(20, Math.max(1, parseInt(f.seats.value, 10) || 1)),
             reason: f.reason.value.trim().slice(0, 500) || null,
-            paid: f.paid.checked, newsletter: f.newsletter.checked, source: 'ידני', status: 'חדש'
+            paid: f.paid.checked, newsletter: f.newsletter.checked, source: seminar === '2' ? 'סמינר 2 · ידני' : 'ידני', status: 'חדש'
           };
           try {
             const row = await api.addLead(lead);
@@ -521,6 +526,8 @@
 
     main.onclick = async e => {
       const f = e.target.closest('[data-filter]');
+const sm = e.target.closest('[data-seminar]');
+      if (sm) { seminar = sm.dataset.seminar; leadFilter = 'הכל'; draw(); return; }
       if (f) { leadFilter = f.dataset.filter; draw(); return; }
       if (e.target.closest('[data-add-toggle]')) { adding = !adding; draw(); return; }
       if (e.target.closest('[data-copy-link]')) {
@@ -529,12 +536,12 @@
         return;
       }
       if (e.target.closest('[data-reg-toggle]')) {
-        const closed = (S.current('reg.status') || '').trim() === 'סגור';
+        const closed = (S.current('reg2.status') || '').trim() === 'סגור';
         const next = closed ? 'פתוח' : 'סגור';
         if (!closed && !confirm('לסגור את ההרשמה? כפתורי התשלום והטופס יירדו מהדף מיד.')) return;
         try {
-          await api.saveContent({ 'reg.status': next });
-          S.preview('reg.status', next);
+          await api.saveContent({ 'reg2.status': next });
+          S.preview('reg2.status', next);
           draw();
           toast(next === 'סגור' ? 'ההרשמה נסגרה. הדף מציג "נגמרו המקומות".' : 'ההרשמה פתוחה שוב.');
         } catch { toast('לא הצלחנו לשנות את מצב ההרשמה', true); }
