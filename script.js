@@ -119,7 +119,15 @@ document.addEventListener('DOMContentLoaded', () => {
   const allVideos = Array.from(document.querySelectorAll('video'));
   document.querySelectorAll('.tcard__poster').forEach(btn => {
     btn.addEventListener('click', () => {
-      const v = btn.parentElement.querySelector('video');
+      const box = btn.parentElement;
+      const yt = box.dataset.yt;
+      if (yt) {
+        // מנגנים מיוטיוב: נטען רק בלחיצה, כדי שהדף יישאר מהיר
+        allVideos.forEach(o => { if (!o.paused) o.pause(); });
+        box.innerHTML = '<iframe src="https://www.youtube.com/embed/' + yt + '?autoplay=1&playsinline=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="עדות"></iframe>';
+        return;
+      }
+      const v = box.querySelector('video');
       btn.hidden = true;
       if (v) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
     });
