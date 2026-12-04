@@ -96,4 +96,17 @@ document.addEventListener('DOMContentLoaded', () => {
   // ---------- הסרטון: כשמנגנים, הקול נכנס ----------
   const video = document.querySelector('.phone__video');
   if (video) video.addEventListener('play', () => { video.muted = false; }, { once: true });
+
+  // ---------- סרטוני העדויות: לחיצה על התמונה מנגנת, ורק סרטון אחד מתנגן בכל רגע ----------
+  const allVideos = Array.from(document.querySelectorAll('video'));
+  document.querySelectorAll('.tcard__poster').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const v = btn.parentElement.querySelector('video');
+      btn.hidden = true;
+      if (v) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+    });
+  });
+  allVideos.forEach(v => v.addEventListener('play', () => {
+    allVideos.forEach(o => { if (o !== v && !o.paused) o.pause(); });
+  }));
 });

@@ -477,7 +477,12 @@ html:not(.js) .dayline__piece { inset-inline-start: auto; inset-inline-end: -28p
 .tst { background: var(--surface); }
 .tst__row { display: grid; grid-auto-flow: column; grid-auto-columns: min(72vw, 250px); gap: 16px; overflow-x: auto; padding: 6px 20px 22px; margin: 0 -20px; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
 .tcard { margin: 0; scroll-snap-align: center; border-radius: 26px; overflow: hidden; background: var(--ink); color: #fff; box-shadow: var(--shadow-card); display: flex; flex-direction: column; }
-.tcard video { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; display: block; background: var(--ink) url('https://d2ol7oe51mr4n9.cloudfront.net/user_3LdbfxdK26d8tZ1jsZGUCpx9qHD/3a8b3dfe-c2c7-49c3-9fba-40b6340e40fe.jpg') calc(var(--i) * 100% / 9) 0 / 1000% 100% no-repeat; }
+.tcard__media { position: relative; aspect-ratio: 9 / 16; background: var(--ink); }
+.tcard video { width: 100%; height: 100%; object-fit: cover; display: block; background: var(--ink); }
+.tcard__poster { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; padding: 0; cursor: pointer; background: var(--ink) url('https://d2ol7oe51mr4n9.cloudfront.net/user_3LdbfxdK26d8tZ1jsZGUCpx9qHD/3a8b3dfe-c2c7-49c3-9fba-40b6340e40fe.jpg') calc(var(--i) * 100% / 9) 0 / 1000% 100% no-repeat; }
+.tcard__poster::after { content: ""; position: absolute; top: 50%; left: 50%; width: 68px; height: 68px; transform: translate(-50%, -50%); border-radius: 50%; background: var(--gold-grad) ; box-shadow: 0 10px 26px rgb(0 0 0 / .45), 0 0 0 3px #fff; -webkit-mask: none; }
+.tcard__poster::before { content: ""; position: absolute; z-index: 1; top: 50%; left: 50%; transform: translate(-38%, -50%); border-style: solid; border-width: 13px 0 13px 21px; border-color: transparent transparent transparent var(--ink); }
+.tcard__poster[hidden] { display: none; }
 .tcard figcaption { display: grid; gap: 2px; padding: 14px 16px 18px; }
 .tcard q { font-family: var(--font-head); font-weight: 900; font-size: 19px; line-height: 1.2; color: var(--yellow); quotes: none; margin-bottom: 6px; }
 .tcard b { font-size: 16px; font-weight: 700; }
