@@ -133,7 +133,7 @@ button { font: inherit; cursor: pointer; }
 .btn--wa { color: #fff; background: var(--wa); box-shadow: 0 10px 24px rgb(37 211 102 / .35); }
 
 /* ---------- תפריט צף ---------- */
-.nav-wrap { position: fixed; top: 14px; left: 0; right: 0; z-index: 50; padding: 0 14px; }
+.nav-wrap { position: absolute; top: 14px; left: 0; right: 0; z-index: 50; padding: 0 14px; }
 .nav {
   max-width: var(--max); margin: 0 auto;
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
