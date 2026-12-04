@@ -84,7 +84,7 @@
     // קישורי טלפון ווואטסאפ נבנים מהמספרים שבתוכן
     const phone = current('contact.phone');
     const wa = current('contact.whatsapp') || phone;
-    const msg = current('contact.wa_message');
+    const msg = current('contact.wa_message3');
     document.querySelectorAll('[data-edit-tel]').forEach(a => { a.href = 'tel:+' + intl(phone); });
     document.querySelectorAll('[data-edit-wa]').forEach(a => {
       a.href = 'https://wa.me/' + intl(wa) + (msg ? '?text=' + encodeURIComponent(msg) : '');

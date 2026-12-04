@@ -718,7 +718,7 @@ const sm = e.target.closest('[data-seminar]');
   function viewSettings(main) {
     const all = fields();
     const pick = keys => keys.map(k => all.find(f => f.key === k)).filter(Boolean);
-    const contact = pick(['brand.name', 'brand.tagline', 'contact.phone', 'contact.whatsapp', 'contact.wa_message']);
+    const contact = pick(['brand.name', 'brand.tagline', 'contact.phone', 'contact.whatsapp', 'contact.wa_message3']);
     const seo = pick(['seo.title', 'seo.description']);
     const colors = [['theme.ink', 'צבע כהה (רקעים וכותרות)'], ['theme.blue', 'צבע משני'], ['theme.yellow', 'צבע הדגשה (כפתורים)'], ['theme.teal', 'צבע הדגשה משני']];
     main.innerHTML = `
