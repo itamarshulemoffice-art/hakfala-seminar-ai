@@ -204,6 +204,8 @@
       const phone = field('phone').value.trim();
       if (!name) { say('איך קוראים לך?', true); field('name').focus(); return; }
       if (digits(phone).length < 9) { say('חסר מספר טלפון תקין', true); field('phone').focus(); return; }
+      const payUrl = form.dataset.pay || '';
+      if (payUrl && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(field('email').value.trim())) { say('חסרה כתובת מייל תקינה', true); field('email').focus(); return; }
       const lead = {
         name: name.slice(0, 80),
         phone: phone.slice(0, 20),
@@ -217,13 +219,16 @@
       if (field('reason')) lead.reason = field('reason').value.trim().slice(0, 500) || null;
       if (field('paid') && field('paid').value === '1') lead.paid = true;
       button.disabled = true;
-      say('שולח...');
+      say(payUrl ? 'שומר את הפרטים...' : 'שולח...');
       try {
         await addLead(lead);
         notifyMail(lead);
-        form.querySelectorAll('.lead__field, .lead__submit, .lead__msg').forEach(el => { el.hidden = true; });
+        form.querySelectorAll('.lead__field, .lead__check, .lead__submit, .lead__msg').forEach(el => { el.hidden = true; });
         form.querySelector('.lead__done').hidden = false;
+        if (payUrl) location.href = payUrl; // הפרטים נשמרו, ממשיכים לדף התשלום
       } catch {
+        // גם כשהשמירה נכשלה לא עוצרים את הנרשם: הפרטים בתור לשליחה חוזרת, והוא ממשיך לתשלום
+        if (payUrl) { say('מעבירים אותך לתשלום...'); location.href = payUrl; return; }
         button.disabled = false;
         say('משהו השתבש. אפשר להתקשר או לשלוח וואטסאפ, ונחזור אליכם.', true);
       }

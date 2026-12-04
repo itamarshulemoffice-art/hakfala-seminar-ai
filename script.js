@@ -48,6 +48,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (form) {
     form.addEventListener('submit', () => {
       const v = n => (form.elements[n] && form.elements[n].value || '').trim();
+      if (form.dataset.pay) return; // בדף הראשי ממשיכים ישר לתשלום, בלי וואטסאפ
       if (!v('name') || !v('phone')) return;
       const meta = document.querySelector('meta[name="lazy:whatsapp"]');
       const digits = ((meta && meta.getAttribute('content')) || '053-331-5315').replace(/\D/g, '');
@@ -96,6 +97,16 @@ document.addEventListener('DOMContentLoaded', () => {
   // ---------- הסרטון: כשמנגנים, הקול נכנס ----------
   const video = document.querySelector('.phone__video');
   if (video) video.addEventListener('play', () => { video.muted = false; }, { once: true });
+
+  // ---------- כל כפתורי ההרשמה מובילים לטופס הפרטים, ומשם לתשלום ----------
+  document.querySelectorAll('[data-go-form]').forEach(btn => btn.addEventListener('click', e => {
+    const f = document.getElementById('lead-form');
+    if (!f) return;
+    e.preventDefault();
+    f.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const first = f.elements.name;
+    if (first) setTimeout(() => first.focus({ preventScroll: true }), 450);
+  }));
 
   // ---------- סרטוני העדויות: לחיצה על התמונה מנגנת, ורק סרטון אחד מתנגן בכל רגע ----------
   const allVideos = Array.from(document.querySelectorAll('video'));

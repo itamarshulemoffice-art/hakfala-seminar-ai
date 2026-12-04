@@ -505,3 +505,4 @@ body:not(.reg-closed) .footer { padding-bottom: 110px; }
   .sticky-cta { left: auto; right: 24px; bottom: 24px; padding: 10px 30px; min-height: 66px; }
 }
 @media (prefers-reduced-motion: reduce) { .sticky-cta { animation: none; } }
+.lead [hidden] { display: none !important; }
