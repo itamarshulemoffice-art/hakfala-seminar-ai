@@ -511,3 +511,16 @@ body:not(.reg-closed) .footer { padding-bottom: 110px; }
 .tcard__media iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
 .lead__check--bad span { color: #B42318; }
+
+/* אזהרת אזילת מקומות */
+.soldout-warn { display: flex; align-items: flex-start; gap: 12px; margin-top: 22px; max-width: 560px; padding: 14px 18px; border-radius: 16px; border: 2px solid #E5484D; background: rgb(229 72 77 / .14); color: #fff; font-size: 15.5px; line-height: 1.5; box-shadow: 0 0 0 4px rgb(229 72 77 / .12); }
+.soldout-warn b { color: #FF6B6B; font-family: var(--font-head); font-weight: 900; font-size: 17px; }
+.soldout-warn span:not(.soldout-warn__dot) { color: #FFD6D6; }
+.soldout-warn__dot { flex: none; width: 12px; height: 12px; margin-top: 6px; border-radius: 50%; background: #E5484D; box-shadow: 0 0 0 0 rgb(229 72 77 / .7); animation: warnPulse 1.4s ease-out infinite; }
+.soldout-warn--light { margin: 22px 28px 0; max-width: none; background: #FFF1F1; color: #7A1015; box-shadow: none; }
+.soldout-warn--light b { color: #C8102E; }
+.soldout-warn--light span:not(.soldout-warn__dot) { color: #7A1015; }
+@keyframes warnPulse { 0% { box-shadow: 0 0 0 0 rgb(229 72 77 / .7); } 70% { box-shadow: 0 0 0 10px rgb(229 72 77 / 0); } 100% { box-shadow: 0 0 0 0 rgb(229 72 77 / 0); } }
+@media (max-width: 719px) { .soldout-warn--light { margin: 18px 18px 0; } }
+@media (prefers-reduced-motion: reduce) { .soldout-warn__dot { animation: none; } }
+.reg-closed .soldout-warn { display: none !important; }
