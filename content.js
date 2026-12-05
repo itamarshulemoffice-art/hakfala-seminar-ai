@@ -206,6 +206,9 @@
       if (digits(phone).length < 9) { say('חסר מספר טלפון תקין', true); field('phone').focus(); return; }
       const payUrl = form.dataset.pay || '';
       if (payUrl && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(field('email').value.trim())) { say('חסרה כתובת מייל תקינה', true); field('email').focus(); return; }
+      const nl = form.querySelector('#lead-newsletter');
+      if (nl && nl.required && !nl.checked) { say('כדי להירשם יש לסמן אישור קבלת עדכונים', true); nl.closest('.lead__check').classList.add('lead__check--bad'); nl.focus(); return; }
+      if (nl) nl.closest('.lead__check').classList.remove('lead__check--bad');
       const lead = {
         name: name.slice(0, 80),
         phone: phone.slice(0, 20),

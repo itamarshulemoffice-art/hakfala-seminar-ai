@@ -332,7 +332,8 @@ html:not(.js) .dayline__piece { inset-inline-start: auto; inset-inline-end: -28p
 .price__list li::before { content: ""; flex: none; width: 18px; height: 18px; background: no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A9842F' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }
 
 /* טופס פניות */
-.lead { display: grid; gap: 14px; padding: 26px 28px 30px; }
+.lead { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 26px 28px 30px; }
+.lead > *, .lead__field > * { min-width: 0; max-width: 100%; box-sizing: border-box; }
 .lead__title { font-size: 26px; margin-bottom: 2px; }
 .lead__field { display: grid; gap: 6px; font-size: 14px; font-weight: 700; color: var(--muted); }
 .lead__field input, .lead__field select, .lead__field textarea {
@@ -508,3 +509,5 @@ body:not(.reg-closed) .footer { padding-bottom: 110px; }
 .sticky-cta { transition: opacity .25s, transform .25s; }
 .sticky-cta.is-off { opacity: 0; transform: translateY(140%); pointer-events: none; }
 .tcard__media iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+.lead__check--bad span { color: #B42318; }
