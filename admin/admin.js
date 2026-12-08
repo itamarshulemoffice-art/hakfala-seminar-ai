@@ -295,6 +295,7 @@
   // ---------- המסך הראשי ----------
   const TABS = [
     { id: 'leads', label: 'נרשמים' },
+    { id: 'groups', label: 'קבוצות וואטסאפ' },
     { id: 'texts', label: 'טקסטים' },
     { id: 'images', label: 'לוגו ותמונות' },
     { id: 'settings', label: 'פרטי קשר וצבעים' }
@@ -349,7 +350,7 @@
     tab = id;
     root.querySelectorAll('.adm-tab').forEach(b => b.classList.toggle('adm-tab--on', b.dataset.tab === id));
     const main = root.querySelector('.adm-main');
-    ({ leads: viewLeads, texts: viewTexts, images: viewImages, settings: viewSettings })[id](main);
+    ({ leads: viewLeads, groups: viewGroups, texts: viewTexts, images: viewImages, settings: viewSettings })[id](main);
   }
 
   function markDirty(key, value) {
@@ -379,6 +380,107 @@
     t.classList.remove('adm-toast--on', 'adm-toast--undo');
     if (action) { try { await action(); } catch { toast('הביטול נכשל', true); } }
   });
+
+  // ---------- קבוצות וואטסאפ: קליקים, נרשמים ורוכשים לפי קבוצה ----------
+  const MSG = (siteUrl, waUrl) => `🔥 *סמינר מנגנוני הכפלה עסקית בעידן ה-AI*
+
+ביום חמישי האולם היה מלא.
+תראו בעצמכם 👆
+*אז עושים את זה שוב.*
+
+🗓️ *יום ראשון 13.12* | 9:00-17:00
+📍 *בני ברק*
+💰 *39 ₪ בלבד*
+
+──────────
+
+*מה יוצאים עם זה?*
+✅ תוכנית להכפלת העסק שלך
+✅ כלים להכפלה בעידן ה-AI
+✅ מהלך ראשון מוגדר ביד
+
+_לא הרצאה. יום של עשייה על העסק שלך._
+
+☕ בוקר קליל + ארוחת צהריים
+👫 גברים ונשים בהפרדה, אפשר זוגי
+
+──────────
+
+⚠️ *30 מקומות בלבד. כשנגמר, נגמר.*
+
+👉 *להרשמה:*
+${siteUrl}
+
+💬 *מתלבטים? כתבו לי:*
+${waUrl}`;
+
+  async function viewGroups(main) {
+    const groups = window.SEMINAR_GROUPS || [];
+    const goBase = window.SEMINAR_GO || '';
+    main.innerHTML = '<p class="adm-empty">טוען נתונים...</p>';
+    let leads = [], clicks = {}, clicksOk = true;
+    try { leads = await api.listLeads(); }
+    catch (err) {
+      if (err && err.message === 'key') { renderKeyLogin('המפתח לא תקף. הזינו אותו שוב.'); return; }
+    }
+    try {
+      const res = await fetch(`${S.CFG.mailEndpoint}?action=clicks&key=${encodeURIComponent(adminKey())}`);
+      const data = await res.json();
+      if (data.ok) clicks = data.clicks || {}; else clicksOk = false;
+    } catch { clicksOk = false; }
+
+    const live = leads.filter(l => !l.deleted_at);
+    const rows = groups.map(g => {
+      const mine = live.filter(l => (l.source || '') === ('סמינר 2 · ' + g.name).slice(0, 30));
+      const c = clicks[g.id] || { s: 0, w: 0 };
+      return { g, site: c.s, wa: c.w, reg: mine.length, paid: mine.filter(l => l.paid).length };
+    });
+    const sum = k => rows.reduce((n, r) => n + r[k], 0);
+    const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '-';
+    const link = (g, t) => `${goBase}?g=${g.id}&t=${t}`;
+
+    main.innerHTML = `
+      <div class="adm-head">
+        <div><h2>קבוצות וואטסאפ · סמינר 13.12</h2><p>כמה לחצו על הקישור לדף ועל הוואטסאפ מכל קבוצה, כמה נרשמו וכמה רכשו. "רכשו" לפי הסימון בלשונית הנרשמים.</p></div>
+        <button class="adm-btn adm-btn--ghost-dark adm-btn--sm" data-g-refresh>רענון</button>
+      </div>
+      ${clicksOk ? '' : '<p class="adm-demo"><b>הקליקים עוד לא נספרים.</b> צריך לעדכן את הסקריפט בחשבון Google (Deploy > Manage deployments > גרסה חדשה) לפי tools/apps-script.gs.</p>'}
+      <div class="adm-stats adm-stats--4">
+        <div class="adm-stat"><b>${sum('site')}</b><span>כניסות לדף</span></div>
+        <div class="adm-stat adm-stat--2"><b>${sum('wa')}</b><span>פתחו וואטסאפ</span></div>
+        <div class="adm-stat adm-stat--1"><b>${sum('reg')}</b><span>נרשמו</span></div>
+        <div class="adm-stat adm-stat--paid"><b>${sum('paid')}</b><span>רכשו</span></div>
+      </div>
+      <div class="adm-card" style="padding:6px 14px;overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;font-size:15px;text-align:center">
+          <thead><tr style="color:var(--a-muted);font-size:13px"><th style="text-align:right;padding:10px 4px">#</th><th style="text-align:right">קבוצה</th><th>לדף</th><th>לוואטסאפ</th><th>נרשמו</th><th>רכשו</th><th>המרה</th><th></th></tr></thead>
+          <tbody>
+          ${rows.sort((a, b) => b.paid - a.paid || b.reg - a.reg || b.site - a.site).map(r => `
+            <tr style="border-top:1px solid #eee">
+              <td style="text-align:right;padding:12px 4px">${esc(r.g.id)}</td>
+              <td style="text-align:right;font-weight:800">${esc(r.g.name)}</td>
+              <td><b>${r.site}</b></td>
+              <td><b>${r.wa}</b></td>
+              <td><b>${r.reg}</b></td>
+              <td><b style="color:#1A7F37">${r.paid}</b></td>
+              <td title="רכשו מתוך כניסות לדף">${pct(r.paid, r.site)}</td>
+              <td><button class="adm-btn adm-btn--yellow adm-btn--sm" data-g-copy="${esc(r.g.id)}">העתק הודעה</button></td>
+            </tr>
+            <tr><td></td><td colspan="7" style="text-align:right;font-size:13px;color:var(--a-muted);padding:0 4px 12px">פתיחה בוואטסאפ: "${esc(r.g.wa)}"</td></tr>`).join('')}
+          </tbody>
+        </table>
+      </div>`;
+
+    main.querySelector('[data-g-refresh]').onclick = () => viewGroups(main);
+    main.querySelectorAll('[data-g-copy]').forEach(b => {
+      b.onclick = async () => {
+        const g = groups.find(x => x.id === b.dataset.gCopy);
+        const text = MSG(link(g, 's'), link(g, 'w'));
+        try { await navigator.clipboard.writeText(text); toast('ההודעה של ' + g.name + ' הועתקה'); }
+        catch { prompt('העתיקו את ההודעה:', text); }
+      };
+    });
+  }
 
   // ---------- פניות ----------
   let leadFilter = 'הכל';

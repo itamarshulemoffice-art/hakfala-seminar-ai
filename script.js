@@ -66,6 +66,16 @@ document.addEventListener('DOMContentLoaded', () => {
     new MutationObserver(applyRegStatus).observe(regStatus, { childList: true, characterData: true, subtree: true });
   }
 
+  // ---------- הגיע מקבוצת וואטסאפ (go.html?g=N): המקור נשמר עם ההרשמה ----------
+  try {
+    const gq = new URLSearchParams(location.search).get('g');
+    if (gq) sessionStorage.setItem('seminar-group', gq);
+    const gid = gq || sessionStorage.getItem('seminar-group');
+    const grp = (window.SEMINAR_GROUPS || []).find(x => x.id === gid);
+    const srcField = form && form.elements.source;
+    if (grp && srcField && /סמינר 2/.test(srcField.value)) srcField.value = ('סמינר 2 · ' + grp.name).slice(0, 30);
+  } catch (e) { /* לא עוצרים את הדף */ }
+
   // ---------- קישור הרשמה למי ששילם בביט: ?src=bit ----------
   const src = new URLSearchParams(location.search).get('src');
   if (src === 'bit' && form) {

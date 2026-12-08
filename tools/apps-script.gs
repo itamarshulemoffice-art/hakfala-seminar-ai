@@ -41,6 +41,11 @@ function doGet(e) {
   try {
     const q = (e && e.parameter) || {};
     if (q.action === 'content') return out({ ok: true, content: readContent() });
+    if (q.action === 'hit') return out(logHit(q.g, q.t));
+    if (q.action === 'clicks') {
+      if (q.key !== ADMIN_KEY) return out({ ok: false, error: 'key' });
+      return out({ ok: true, clicks: countClicks() });
+    }
     if (q.action === 'list') {
       if (q.key !== ADMIN_KEY) return out({ ok: false, error: 'key' });
       return out({ ok: true, leads: listLeads() });
@@ -197,6 +202,41 @@ function fromRow(row) {
     status: String(row[11] || 'חדש'),
     deleted_at: row[12] ? toIso(row[12]) : null
   };
+}
+
+// ---------- קליקים מקבוצות הוואטסאפ (go.html) ----------
+// כל לחיצה על קישור של קבוצה נרשמת בגיליון "קליקים": זמן, קבוצה, יעד (s = דף, w = וואטסאפ).
+const CLICKS_SHEET = 'קליקים';
+function clicksSheet() {
+  const ss = spreadsheet();
+  let sh = ss.getSheetByName(CLICKS_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(CLICKS_SHEET);
+    sh.getRange('B:C').setNumberFormat('@');
+    sh.appendRow(['זמן', 'קבוצה', 'יעד']);
+    sh.setFrozenRows(1);
+    sh.setRightToLeft(true);
+  }
+  return sh;
+}
+function logHit(g, t) {
+  g = String(g || '');
+  t = String(t || '');
+  if (!/^\d{1,3}$/.test(g) || (t !== 's' && t !== 'w')) return { ok: false, error: 'bad' };
+  withLock(() => clicksSheet().appendRow([new Date(), g, t]));
+  return { ok: true };
+}
+function countClicks() {
+  const sh = clicksSheet();
+  const last = sh.getLastRow();
+  const res = {};
+  if (last < 2) return res;
+  sh.getRange(2, 2, last - 1, 2).getValues().forEach(([g, t]) => {
+    g = String(g); t = String(t);
+    if (!res[g]) res[g] = { s: 0, w: 0 };
+    if (t === 's' || t === 'w') res[g][t]++;
+  });
+  return res;
 }
 
 // ---------- תוכן האתר (טקסטים שנערכו בדשבורד, סגירת ההרשמה) ----------
