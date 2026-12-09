@@ -10,7 +10,8 @@ window.SEMINAR_GROUPS = [
   { id: '7',  name: 'מה שמעניין',       code: 'ma-sheme-anyen',  wa: 'היי איתמר, רציתי לשאול על הסמינר' },
   { id: '8',  name: 'המהדורה',          code: 'hamahadura',      wa: 'היי איתמר, אני רוצה להירשם לסמינר' },
   { id: '9',  name: 'ערוץ הירושלמים',   code: 'yerushalmim',     wa: 'היי איתמר, מה בדיוק עושים בסמינר?' },
-  { id: '10', name: 'אמברגו',           code: 'embargo',         wa: 'היי איתמר, נשארו מקומות לסמינר?' }
+  { id: '10', name: 'אמברגו',           code: 'embargo',         wa: 'היי איתמר, נשארו מקומות לסמינר?' },
+  { id: '11', name: 'כללי',             code: 'general',         wa: 'היי איתמר, אשמח לפרטים על הסמינר' }
 ];
 window.SEMINAR_WA = '972533315315';
 window.SEMINAR_PAGE = 'https://itamarshulem.co.il/seminar/';
