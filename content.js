@@ -211,6 +211,15 @@
       } catch { /* the CRM copy never blocks registration */ }
     };
 
+    // Responder (request 40, 9.12): every registrant with an email joins the seminar lists; Responder sends the domain confirmation email
+    const sendToResponder = lead => {
+      if (!CFG.responderEndpoint || !lead.email) return;
+      fetch(CFG.responderEndpoint, {
+        method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: JSON.stringify({ kind: 'seminar', name: lead.name, email: lead.email, phone: lead.phone })
+      }).catch(err => console.warn('responder', err));
+    };
+
     form.addEventListener('submit', async e => {
       e.preventDefault();
       if (field('company').value) return; // מלכודת לרובוטים
@@ -236,6 +245,7 @@
       if (field('reason')) lead.reason = field('reason').value.trim().slice(0, 500) || null;
       if (field('paid') && field('paid').value === '1') lead.paid = true;
       sendToCrm(lead);
+      sendToResponder(lead);
       button.disabled = true;
       say(payUrl ? 'שומר את הפרטים...' : 'שולח...');
       try {
