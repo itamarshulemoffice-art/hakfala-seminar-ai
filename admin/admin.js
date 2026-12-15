@@ -384,12 +384,12 @@
   // ---------- קבוצות וואטסאפ: קליקים, נרשמים ורוכשים לפי קבוצה ----------
   const MSG = (siteUrl, waUrl) => `🔥 *סמינר מנגנוני הכפלה עסקית בעידן ה-AI*
 
-ביום חמישי האולם היה מלא.
+ב-3.12 בבית שמש האולם היה מלא.
 תראו בעצמכם 👆
 *אז עושים את זה שוב.*
 
-🗓️ *יום ראשון 13.12* | 9:00-17:00
-📍 *בני ברק*
+🗓️ *יום שני 21.12* | 9:00-17:00
+📍 *בית שמש*
 💰 *39 ₪ בלבד*
 
 ──────────
@@ -431,7 +431,7 @@ ${waUrl}`;
 
     const live = leads.filter(l => !l.deleted_at);
     const rows = groups.map(g => {
-      const mine = live.filter(l => (l.source || '') === ('סמינר 2 · ' + g.name).slice(0, 30));
+      const mine = live.filter(l => (l.source || '') === ('סמינר 3 · ' + g.name).slice(0, 30));
       const c = clicks[g.id] || { s: 0, w: 0 };
       return { g, site: c.s, wa: c.w, reg: mine.length, paid: mine.filter(l => l.paid).length };
     });
@@ -441,7 +441,7 @@ ${waUrl}`;
 
     main.innerHTML = `
       <div class="adm-head">
-        <div><h2>קבוצות וואטסאפ · סמינר 13.12</h2><p>כמה לחצו על הקישור לדף ועל הוואטסאפ מכל קבוצה, כמה נרשמו וכמה רכשו. "רכשו" לפי הסימון בלשונית הנרשמים.</p></div>
+        <div><h2>קבוצות וואטסאפ · סמינר 21.12</h2><p>כמה לחצו על הקישור לדף ועל הוואטסאפ מכל קבוצה, כמה נרשמו וכמה רכשו. "רכשו" לפי הסימון בלשונית הנרשמים.</p></div>
         <button class="adm-btn adm-btn--ghost-dark adm-btn--sm" data-g-refresh>רענון</button>
       </div>
       ${clicksOk ? '' : '<p class="adm-demo"><b>הקליקים עוד לא נספרים.</b> צריך לעדכן את הסקריפט בחשבון Google (Deploy > Manage deployments > גרסה חדשה) לפי tools/apps-script.gs.</p>'}
@@ -497,11 +497,19 @@ ${waUrl}`;
 
     const FILTERS = ['הכל', 'רכשו', 'נרשמו ולא רכשו', 'אישרו דיוור'];
     const TRASH = 'סל המחזור';
-    // שני סמינרים באותו אזור ניהול: סמינר 1 (3.12, בית שמש) וסמינר 2 (13.12, בני ברק). כל מי שנרשם מ-4.12 שייך לסמינר 2.
-    const SEMINARS = { '2': 'סמינר 2 · 13.12 בני ברק', '1': 'סמינר 1 · 3.12 בית שמש' };
+    // שלושה סמינרים באותו אזור ניהול: סמינר 1 (3.12, בית שמש), סמינר 2 (13.12, בני ברק), סמינר 3 (21.12, בית שמש).
+    // כל מי שנרשם מ-4.12 שייך לסמינר 2, וכל מי שנרשם מ-14.12 (או שהמקור שלו "סמינר 3") שייך לסמינר 3.
+    const SEMINARS = { '3': 'סמינר 3 · 21.12 בית שמש', '2': 'סמינר 2 · 13.12 בני ברק', '1': 'סמינר 1 · 3.12 בית שמש' };
     const SEM2_FROM = new Date('2026-12-04T00:00:00+02:00').getTime();
-    let seminar = '2';
-    const semOf = l => (/סמינר 2/.test(l.source || '') || new Date(l.created_at).getTime() >= SEM2_FROM) ? '2' : '1';
+    const SEM3_FROM = new Date('2026-12-14T00:00:00+02:00').getTime();
+    let seminar = '3';
+    const semOf = l => {
+      const src = l.source || '', t = new Date(l.created_at).getTime();
+      if (/סמינר 3/.test(src)) return '3';
+      if (/סמינר 2/.test(src)) return '2';
+      if (t >= SEM3_FROM) return '3';
+      return t >= SEM2_FROM ? '2' : '1';
+    };
     const alive = () => leads.filter(l => !l.deleted_at && semOf(l) === seminar);
     const trashed = () => leads.filter(l => l.deleted_at && semOf(l) === seminar);
     const paid = l => Boolean(l.paid);
@@ -522,7 +530,7 @@ ${waUrl}`;
       const nToday = live.filter(l => sameDay(l.created_at, today)).length;
       const nYday = live.filter(l => sameDay(l.created_at, yday)).length;
       const inTrash = leadFilter === TRASH;
-      const closed = (S.current('reg2.status') || '').trim() === 'סגור';
+      const closed = (S.current('reg3.status') || '').trim() === 'סגור';
       root.querySelector('[data-count="leads"]').textContent = pending || '';
       const list = inTrash ? trashed() : live.filter(match);
       main.innerHTML = `
@@ -590,7 +598,7 @@ ${waUrl}`;
                 <button class="adm-btn adm-btn--sm ${paid(l) ? 'adm-btn--ghost-dark' : 'adm-btn--yellow'}" data-paid="${esc(l.id)}" data-value="${paid(l) ? '0' : '1'}">${paid(l) ? 'בטל סימון רכישה' : 'סמן כרכש'}</button>
                 <a class="adm-btn adm-btn--blue adm-btn--sm" href="tel:+${S.intl(l.phone)}" dir="ltr">${esc(l.phone)}</a>
                 <a class="adm-btn adm-btn--wa adm-btn--sm" href="https://wa.me/${S.intl(l.phone)}" target="_blank" rel="noopener">וואטסאפ</a>
-                ${paid(l) ? '' : `<a class="adm-link" href="https://wa.me/${S.intl(l.phone)}?text=${encodeURIComponent('היי ' + l.name + ', אחרי התשלום, רק להשאיר פרטים כאן ואתה רשום לסמינר של יום ראשון 13.12: ' + regLink())}" target="_blank" rel="noopener">שלח לו את דף האישור</a>`}
+                ${paid(l) ? '' : `<a class="adm-link" href="https://wa.me/${S.intl(l.phone)}?text=${encodeURIComponent('היי ' + l.name + ', אחרי התשלום, רק להשאיר פרטים כאן ואתה רשום לסמינר של יום שני 21.12: ' + regLink())}" target="_blank" rel="noopener">שלח לו את דף האישור</a>`}
                 <select class="adm-select" data-status="${esc(l.id)}" aria-label="סטטוס">
                   ${STATUSES.map(s => `<option ${s === l.status ? 'selected' : ''}>${s}</option>`).join('')}
                 </select>
@@ -611,7 +619,7 @@ ${waUrl}`;
             message: f.message.value.trim().slice(0, 1000) || null,
             seats: Math.min(20, Math.max(1, parseInt(f.seats.value, 10) || 1)),
             reason: f.reason.value.trim().slice(0, 500) || null,
-            paid: f.paid.checked, newsletter: f.newsletter.checked, source: seminar === '2' ? 'סמינר 2 · ידני' : 'ידני', status: 'חדש'
+            paid: f.paid.checked, newsletter: f.newsletter.checked, source: seminar === '3' ? 'סמינר 3 · ידני' : seminar === '2' ? 'סמינר 2 · ידני' : 'ידני', status: 'חדש'
           };
           try {
             const row = await api.addLead(lead);
@@ -638,12 +646,12 @@ const sm = e.target.closest('[data-seminar]');
         return;
       }
       if (e.target.closest('[data-reg-toggle]')) {
-        const closed = (S.current('reg2.status') || '').trim() === 'סגור';
+        const closed = (S.current('reg3.status') || '').trim() === 'סגור';
         const next = closed ? 'פתוח' : 'סגור';
         if (!closed && !confirm('לסגור את ההרשמה? כפתורי התשלום והטופס יירדו מהדף מיד.')) return;
         try {
-          await api.saveContent({ 'reg2.status': next });
-          S.preview('reg2.status', next);
+          await api.saveContent({ 'reg3.status': next });
+          S.preview('reg3.status', next);
           draw();
           toast(next === 'סגור' ? 'ההרשמה נסגרה. הדף מציג "נגמרו המקומות".' : 'ההרשמה פתוחה שוב.');
         } catch { toast('לא הצלחנו לשנות את מצב ההרשמה', true); }

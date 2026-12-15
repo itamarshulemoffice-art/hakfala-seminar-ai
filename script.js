@@ -53,7 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const meta = document.querySelector('meta[name="lazy:whatsapp"]');
       const digits = ((meta && meta.getAttribute('content')) || '053-331-5315').replace(/\D/g, '');
       const intl = digits.startsWith('972') ? digits : '972' + digits.replace(/^0/, '');
-      const text = ['היי איתמר, אני נרשם לסמינר של יום ראשון 13.12 בבני ברק.', 'שם: ' + v('name'), 'טלפון: ' + v('phone'), 'תשלום: ' + v('service'), v('email') ? 'אימייל: ' + v('email') : '', v('seats') ? 'מקומות: ' + v('seats') : '', v('reason') ? 'למה אני מגיע: ' + v('reason') : '', 'אישור דיוור: ' + (form.elements.newsletter && form.elements.newsletter.checked ? 'כן' : 'לא'), v('message') ? 'תחום: ' + v('message') : ''].filter(Boolean).join('\n');
+      const text = ['היי איתמר, אני נרשם לסמינר של יום שני 21.12 בבית שמש.', 'שם: ' + v('name'), 'טלפון: ' + v('phone'), 'תשלום: ' + v('service'), v('email') ? 'אימייל: ' + v('email') : '', v('seats') ? 'מקומות: ' + v('seats') : '', v('reason') ? 'למה אני מגיע: ' + v('reason') : '', 'אישור דיוור: ' + (form.elements.newsletter && form.elements.newsletter.checked ? 'כן' : 'לא'), v('message') ? 'תחום: ' + v('message') : ''].filter(Boolean).join('\n');
       window.open('https://wa.me/' + intl + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
     });
   }
@@ -73,7 +73,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const gid = gq || sessionStorage.getItem('seminar-group');
     const grp = (window.SEMINAR_GROUPS || []).find(x => x.id === gid);
     const srcField = form && form.elements.source;
-    if (grp && srcField && /סמינר 2/.test(srcField.value)) srcField.value = ('סמינר 2 · ' + grp.name).slice(0, 30);
+    if (grp && srcField && /סמינר 3/.test(srcField.value)) srcField.value = ('סמינר 3 · ' + grp.name).slice(0, 30);
   } catch (e) { /* לא עוצרים את הדף */ }
 
   // ---------- קישור הרשמה למי ששילם בביט: ?src=bit ----------

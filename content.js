@@ -197,14 +197,14 @@
     const button = form.querySelector('.lead__submit');
     const say = (text, bad) => { msg.textContent = text; msg.classList.toggle('lead__msg--bad', Boolean(bad)); };
 
-    // CRM (Itamar 8.12): every registration is also saved as a lead in the office CRM, source seminar-13-12
+    // CRM (Itamar 8.12): every registration is also saved as a lead in the office CRM. Seminar 3 (21.12, Beit Shemesh): source seminar-21-12
     const sendToCrm = lead => {
       try {
         const q = new URLSearchParams(location.search);
         const body = new URLSearchParams({ name: lead.name, phone: digits(lead.phone), email: lead.email || '',
-          note: 'נרשם לסמינר 13.12 בבני ברק (' + lead.source + ')' + (lead.seats ? ', מקומות: ' + lead.seats : '') + (lead.newsletter ? ', אישר דיוור' : '') });
+          note: 'נרשם לסמינר 21.12 בבית שמש (' + lead.source + ')' + (lead.seats ? ', מקומות: ' + lead.seats : '') + (lead.newsletter ? ', אישר דיוור' : '') });
         ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach(k => { const v = q.get(k); if (v) body.set(k, v); });
-        const url = 'https://hakfala-leads.vercel.app/api/lead?k=hk7Qp2vR9sK4&src=' + encodeURIComponent(q.get('src') === 'bit' ? 'seminar-13-12-bit' : 'seminar-13-12');
+        const url = 'https://hakfala-leads.vercel.app/api/lead?k=hk7Qp2vR9sK4&src=' + encodeURIComponent(q.get('src') === 'bit' ? 'seminar-21-12-bit' : 'seminar-21-12');
         const data = body.toString();
         if (navigator.sendBeacon) navigator.sendBeacon(url, new Blob([data], { type: 'application/x-www-form-urlencoded' }));
         else fetch(url, { method: 'POST', keepalive: true, mode: 'no-cors', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: data }).catch(() => {});
