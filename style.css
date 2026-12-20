@@ -522,3 +522,7 @@ body:not(.reg-closed) .footer { padding-bottom: 110px; }
 @media (max-width: 719px) { .soldout-warn--light { margin: 18px 18px 0; } }
 @media (prefers-reduced-motion: reduce) { .soldout-warn__dot { animation: none; } }
 .reg-closed .soldout-warn { display: none !important; }
+
+/* 28.12: מחיר מלא מחוק */
+.price__was { display: block; margin-top: 6px; font-size: 16px; font-weight: 700; color: var(--muted); }
+.price__was s, .hero__hook s, .stat s { text-decoration-color: #E5484D; text-decoration-thickness: 2px; }
