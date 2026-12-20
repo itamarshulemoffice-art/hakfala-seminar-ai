@@ -120,7 +120,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ---------- הכפתור הצף יורד כשהטופס על המסך, כדי לא להסתיר את כפתור השליחה ----------
   const sticky = document.querySelector('.sticky-cta');
-  const regBox = document.getElementById('lead-form');
+  const regBox = document.getElementById('lead-form') || document.querySelector('.price'); // בלי טופס: הכפתור הצף יורד ליד כרטיס המחיר
   if (sticky && regBox && 'IntersectionObserver' in window) {
     new IntersectionObserver(es => es.forEach(en => sticky.classList.toggle('is-off', en.isIntersecting)), { threshold: 0.05 }).observe(regBox);
   }
