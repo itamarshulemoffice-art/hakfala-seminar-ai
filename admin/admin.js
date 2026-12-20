@@ -388,7 +388,7 @@
 תראו בעצמכם 👆
 *אז עושים את זה שוב.*
 
-🗓️ *יום שני 21.12* | 9:00-17:00
+🗓️ *יום שני 28.12* | 10:00-17:00
 📍 *בית שמש*
 💰 *39 ₪ בלבד*
 
@@ -441,7 +441,7 @@ ${waUrl}`;
 
     main.innerHTML = `
       <div class="adm-head">
-        <div><h2>קבוצות וואטסאפ · סמינר 21.12</h2><p>כמה לחצו על הקישור לדף ועל הוואטסאפ מכל קבוצה, כמה נרשמו וכמה רכשו. "רכשו" לפי הסימון בלשונית הנרשמים.</p></div>
+        <div><h2>קבוצות וואטסאפ · סמינר 28.12</h2><p>כמה לחצו על הקישור לדף ועל הוואטסאפ מכל קבוצה, כמה נרשמו וכמה רכשו. "רכשו" לפי הסימון בלשונית הנרשמים.</p></div>
         <button class="adm-btn adm-btn--ghost-dark adm-btn--sm" data-g-refresh>רענון</button>
       </div>
       ${clicksOk ? '' : '<p class="adm-demo"><b>הקליקים עוד לא נספרים.</b> צריך לעדכן את הסקריפט בחשבון Google (Deploy > Manage deployments > גרסה חדשה) לפי tools/apps-script.gs.</p>'}
@@ -497,9 +497,9 @@ ${waUrl}`;
 
     const FILTERS = ['הכל', 'רכשו', 'נרשמו ולא רכשו', 'אישרו דיוור'];
     const TRASH = 'סל המחזור';
-    // שלושה סמינרים באותו אזור ניהול: סמינר 1 (3.12, בית שמש), סמינר 2 (13.12, בני ברק), סמינר 3 (21.12, בית שמש).
+    // שלושה סמינרים באותו אזור ניהול: סמינר 1 (3.12, בית שמש), סמינר 2 (13.12, בני ברק), סמינר 3 (28.12, בית שמש).
     // כל מי שנרשם מ-4.12 שייך לסמינר 2, וכל מי שנרשם מ-14.12 (או שהמקור שלו "סמינר 3") שייך לסמינר 3.
-    const SEMINARS = { '3': 'סמינר 3 · 21.12 בית שמש', '2': 'סמינר 2 · 13.12 בני ברק', '1': 'סמינר 1 · 3.12 בית שמש' };
+    const SEMINARS = { '3': 'סמינר 3 · 28.12 בית שמש', '2': 'סמינר 2 · 13.12 בני ברק', '1': 'סמינר 1 · 3.12 בית שמש' };
     const SEM2_FROM = new Date('2026-12-04T00:00:00+02:00').getTime();
     const SEM3_FROM = new Date('2026-12-14T00:00:00+02:00').getTime();
     let seminar = '3';
@@ -598,7 +598,7 @@ ${waUrl}`;
                 <button class="adm-btn adm-btn--sm ${paid(l) ? 'adm-btn--ghost-dark' : 'adm-btn--yellow'}" data-paid="${esc(l.id)}" data-value="${paid(l) ? '0' : '1'}">${paid(l) ? 'בטל סימון רכישה' : 'סמן כרכש'}</button>
                 <a class="adm-btn adm-btn--blue adm-btn--sm" href="tel:+${S.intl(l.phone)}" dir="ltr">${esc(l.phone)}</a>
                 <a class="adm-btn adm-btn--wa adm-btn--sm" href="https://wa.me/${S.intl(l.phone)}" target="_blank" rel="noopener">וואטסאפ</a>
-                ${paid(l) ? '' : `<a class="adm-link" href="https://wa.me/${S.intl(l.phone)}?text=${encodeURIComponent('היי ' + l.name + ', אחרי התשלום, רק להשאיר פרטים כאן ואתה רשום לסמינר של יום שני 21.12: ' + regLink())}" target="_blank" rel="noopener">שלח לו את דף האישור</a>`}
+                ${paid(l) ? '' : `<a class="adm-link" href="https://wa.me/${S.intl(l.phone)}?text=${encodeURIComponent('היי ' + l.name + ', אחרי התשלום, רק להשאיר פרטים כאן ואתה רשום לסמינר של יום שני 28.12: ' + regLink())}" target="_blank" rel="noopener">שלח לו את דף האישור</a>`}
                 <select class="adm-select" data-status="${esc(l.id)}" aria-label="סטטוס">
                   ${STATUSES.map(s => `<option ${s === l.status ? 'selected' : ''}>${s}</option>`).join('')}
                 </select>
