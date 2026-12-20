@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=2812a">
+  <link rel="stylesheet" href="style.css?v=2812c">
   <script>document.documentElement.classList.add('js');</script>
   <script src="config.js"></script>
   <script src="groups.js?v=2812"></script>
@@ -136,7 +136,7 @@
           <span class="phone__blob" aria-hidden="true"></span>
           <div class="phone__frame">
             <!-- סרטון הקידום, מתוקן ל-28.12 בית שמש (20.12): פס עליון, תג "כולל" וכרטיס סיום חדשים, בלי המשפט "יום ראשון 13 בדצמבר, בני ברק, מ-9 ועד 5". המקור: cloudfront 9d07356e. -->
-            <video class="phone__video" controls playsinline preload="none" poster="assets/video-poster-2812.jpg" aria-label="סרטון מהסמינר האחרון">
+            <video class="phone__video" controls controlslist="nodownload" disablepictureinpicture oncontextmenu="return false" playsinline preload="none" poster="assets/video-poster-2812.jpg" aria-label="סרטון מהסמינר האחרון">
               <source src="assets/seminar-video-2812.mp4" type="video/mp4">
             </video>
           </div>
@@ -260,6 +260,20 @@
             </div>
           </li>
         </ol>
+
+        <!-- הלו"ז של 28.12, כמו במודעת הסטטוס (גרסה 3, 20.12) -->
+        <div class="sched rv">
+          <h3 class="sched__title" data-edit="sched.title" data-label="לו&quot;ז, כותרת">הלו"ז של היום</h3>
+          <ol class="sched__list">
+            <li class="is-break"><time data-edit="sched.1.time" data-label="לו&quot;ז 1, שעה">10:00</time><div><b data-edit="sched.1.t" data-label="לו&quot;ז 1, נושא">נטוורקינג וארוחת בוקר חמימה</b><span data-edit="sched.1.s" data-label="לו&quot;ז 1, הסבר">קפה, אוכל וקשרים שעושים עסקים</span></div></li>
+            <li><time data-edit="sched.2.time" data-label="לו&quot;ז 2, שעה">10:15</time><div><b data-edit="sched.2.t" data-label="לו&quot;ז 2, נושא">מיינדסט מנצח</b><span data-edit="sched.2.s" data-label="לו&quot;ז 2, הסבר">דפוסים, פחד ו-3 עמודי התווך</span></div></li>
+            <li><time data-edit="sched.3.time" data-label="לו&quot;ז 3, שעה">11:15</time><div><b data-edit="sched.3.t" data-label="לו&quot;ז 3, נושא">מנגנוני הכפלה עסקית</b><span data-edit="sched.3.s" data-label="לו&quot;ז 3, הסבר">5 התחנות: כאב, מוצר, מחיר, שיווק, מכירה</span></div></li>
+            <li class="is-break"><time data-edit="sched.4.time" data-label="לו&quot;ז 4, שעה">12:30</time><div><b data-edit="sched.4.t" data-label="לו&quot;ז 4, נושא">הפסקת צהריים</b><span data-edit="sched.4.s" data-label="לו&quot;ז 4, הסבר">וארוחה מפנקת. האוכל כלול במחיר</span></div></li>
+            <li><time data-edit="sched.5.time" data-label="לו&quot;ז 5, שעה">13:15</time><div><b data-edit="sched.5.t" data-label="לו&quot;ז 5, נושא">לאן העולם הולך בעולם ה-AI</b><span data-edit="sched.5.s" data-label="לו&quot;ז 5, הסבר">הרצאה: 3 המהפכות, ומי ינצח בעידן החדש</span></div></li>
+            <li><time data-edit="sched.6.time" data-label="לו&quot;ז 6, שעה">14:15</time><div><b data-edit="sched.6.t" data-label="לו&quot;ז 6, נושא">ניפוץ תקרות זכוכית</b><span data-edit="sched.6.s" data-label="לו&quot;ז 6, הסבר">אמונות מגבילות, החלטה ופעולה מסיבית</span></div></li>
+            <li><time data-edit="sched.7.time" data-label="לו&quot;ז 7, שעה">15:15</time><div><b data-edit="sched.7.t" data-label="לו&quot;ז 7, נושא">תוכנית יעדים לשנה החדשה</b><span data-edit="sched.7.s" data-label="לו&quot;ז 7, הסבר">כותבים אותה באולם. ב-17:00 יוצאים איתה ביד</span></div></li>
+          </ol>
+        </div>
 
         <ul class="facts rv" data-edit="day.facts.s4" data-type="list" data-label="פרטי היום (מופרדים בפסיקים)">
           <li>יום שני 28.12</li>
