@@ -1,15 +1,19 @@
 /* סמינר "מנגנוני הכפלה עסקית בעידן ה-AI" · הכפלה עסקית · איתמר שולם
    כיוון: נועז ואנרגטי (library/directions/bold-energy.md) + ה-DNA, בצבעי המותג מ-חומרים/מותג.md:
-   שחור ("הבמה"), לבן ("הנשימה"), וזהב כהדגשה בלבד. פונט המותג: Fb Monopoly Heb.
+   שחור ("הבמה"), לבן ("הנשימה"), וזהב כהדגשה בלבד. פונט: Heebo.
    המתכון: פתיחה ב' (תמונה על כל המסך) · עיטור ג' (עיגולים זוהרים) · מעברים ב' (קצה אלכסוני)
    · הדגשה ב' (זהב מלא עם קו מעוגל) · כרטיסים א' (מסגרת עבה, כרטיס המחיר עם טבעת זוהרת).
    ארבעת צבעי הבסיס משתנים מאזור הניהול, וכל השאר נגזר מהם. */
 
-@font-face { font-family: "Fb Monopoly Heb"; font-weight: 900; font-display: swap; src: url("fonts/FbMonopolyHeb-Black.otf") format("opentype"); }
-@font-face { font-family: "Fb Monopoly Heb"; font-weight: 700; font-display: swap; src: url("fonts/FbMonopolyHeb-Bold.otf") format("opentype"); }
-@font-face { font-family: "Fb Monopoly Heb"; font-weight: 400; font-display: swap; src: url("fonts/FbMonopolyHeb-Regular.otf") format("opentype"); }
-@font-face { font-family: "Fb Monopoly Heb"; font-weight: 300; font-display: swap; src: url("fonts/FbMonopolyHeb-Light.otf") format("opentype"); }
-@font-face { font-family: "Index"; font-weight: 500; font-display: swap; src: url("fonts/Index-Medium.otf") format("opentype"); }
+/* Heebo, 23.12.2026: הגופן של כל האתר, במקום Fb Monopoly Heb ו-Index */
+@font-face { font-family: "Heebo"; font-weight: 300; font-display: swap; src: url("fonts/heebo-hebrew-300.woff2") format("woff2"); unicode-range: U+0590-05FF,U+200C-2010,U+20AA,U+FB1D-FB4F; }
+@font-face { font-family: "Heebo"; font-weight: 300; font-display: swap; src: url("fonts/heebo-latin-300.woff2") format("woff2"); unicode-range: U+0000-00FF,U+2011-206F,U+20AC,U+2122; }
+@font-face { font-family: "Heebo"; font-weight: 400; font-display: swap; src: url("fonts/heebo-hebrew-400.woff2") format("woff2"); unicode-range: U+0590-05FF,U+200C-2010,U+20AA,U+FB1D-FB4F; }
+@font-face { font-family: "Heebo"; font-weight: 400; font-display: swap; src: url("fonts/heebo-latin-400.woff2") format("woff2"); unicode-range: U+0000-00FF,U+2011-206F,U+20AC,U+2122; }
+@font-face { font-family: "Heebo"; font-weight: 700; font-display: swap; src: url("fonts/heebo-hebrew-700.woff2") format("woff2"); unicode-range: U+0590-05FF,U+200C-2010,U+20AA,U+FB1D-FB4F; }
+@font-face { font-family: "Heebo"; font-weight: 700; font-display: swap; src: url("fonts/heebo-latin-700.woff2") format("woff2"); unicode-range: U+0000-00FF,U+2011-206F,U+20AC,U+2122; }
+@font-face { font-family: "Heebo"; font-weight: 900; font-display: swap; src: url("fonts/heebo-hebrew-900.woff2") format("woff2"); unicode-range: U+0590-05FF,U+200C-2010,U+20AA,U+FB1D-FB4F; }
+@font-face { font-family: "Heebo"; font-weight: 900; font-display: swap; src: url("fonts/heebo-latin-900.woff2") format("woff2"); unicode-range: U+0000-00FF,U+2011-206F,U+20AC,U+2122; }
 
 :root {
   /* ארבעת צבעי הבסיס (נערכים מאזור הניהול) */
@@ -28,9 +32,9 @@
   --line: color-mix(in srgb, var(--ink) 12%, #fff);
   --stage-2: color-mix(in srgb, var(--ink) 92%, #fff);
   --wa: #25D366;
-  --font-head: "Fb Monopoly Heb", "Heebo", Arial, sans-serif;
-  --font-body: "Fb Monopoly Heb", "Heebo", Arial, sans-serif;
-  --font-num: "Index", "Heebo", Arial, sans-serif;
+  --font-head: "Heebo", Arial, sans-serif;
+  --font-body: "Heebo", Arial, sans-serif;
+  --font-num: "Heebo", Arial, sans-serif;
   --max: 1180px;
   --cut: 64px;
   --shadow-card: 0 30px 70px color-mix(in srgb, var(--ink) 18%, transparent);
@@ -43,7 +47,7 @@ html { scroll-behavior: smooth; }
 body {
   margin: 0;
   font-family: var(--font-body);
-  font-weight: 300;
+  font-weight: 400;
   font-size: 18px;
   line-height: 1.6;
   color: var(--ink);
@@ -468,7 +472,7 @@ html:not(.js) .dayline__piece { inset-inline-start: auto; inset-inline-end: -28p
   .venue, .transit { padding: 24px 20px; }
   .cal .btn, .venue__nav .btn { width: 100%; }
   .move .btn { width: 100%; white-space: normal; text-align: center; }
-  .price__pay { padding: 18px 18px 0; }
+  .price__pay { padding: 18px; }
   .price__num b { font-size: 80px; }
   .lead { padding: 22px 18px 26px; }
   .footer__bottom { flex-direction: column; }
