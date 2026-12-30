@@ -1,6 +1,6 @@
 BEGIN:VCALENDAR
 VERSION:2.0
-PRODID:-//הכפלה עסקית//סמינר 28.12//HE
+PRODID:-//הכפלה עסקית//סמינר 6.1//HE
 CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VTIMEZONE
@@ -19,10 +19,10 @@ RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
 END:DAYLIGHT
 END:VTIMEZONE
 BEGIN:VEVENT
-UID:seminar-ai-20261228@hakfala
-DTSTAMP:20261220T000000Z
-DTSTART;TZID=Asia/Jerusalem:20261228T100000
-DTEND;TZID=Asia/Jerusalem:20261228T170000
+UID:seminar-ai-20270106@hakfala
+DTSTAMP:20261230T000000Z
+DTSTART;TZID=Asia/Jerusalem:20270106T100000
+DTEND;TZID=Asia/Jerusalem:20270106T170000
 SUMMARY:סמינר מנגנוני הכפלה עסקית בעידן ה-AI · איתמר שולם
 LOCATION:בית גוטפלוס\, נחל גילה 4\, רמת בית שמש א' (בסוף החניה)
 DESCRIPTION:יום שלם עם איתמר שולם והצוות: למידה\, פרקטיקה וביצוע. 10:00 עד 17:00. חונים לאורך פארק איילון\, לא בחניה הצמודה.
