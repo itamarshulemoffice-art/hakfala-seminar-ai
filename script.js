@@ -137,6 +137,18 @@ document.addEventListener('DOMContentLoaded', () => {
         box.innerHTML = '<iframe src="https://www.youtube.com/embed/' + yt + '?autoplay=1&playsinline=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="עדות"></iframe>';
         return;
       }
+      if (box.dataset.mp4) {
+        // קובץ וידאו ישיר: נטען רק בלחיצה
+        allVideos.forEach(o => { if (!o.paused) o.pause(); });
+        const nv = document.createElement('video');
+        nv.src = box.dataset.mp4; nv.controls = true; nv.playsInline = true;
+        nv.setAttribute('controlslist', 'nodownload');
+        box.replaceChildren(nv);
+        allVideos.push(nv);
+        nv.addEventListener('play', () => { allVideos.forEach(o => { if (o !== nv && !o.paused) o.pause(); }); });
+        const pr = nv.play(); if (pr && pr.catch) pr.catch(() => {});
+        return;
+      }
       const v = box.querySelector('video');
       btn.hidden = true;
       if (v) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
